@@ -68,7 +68,6 @@ export interface Translations {
     features: Record<LotFeatureKey, string>
     map: {
       kuldzhinka: string
-      bakad: string
       office: string
       guard: string
       guestParking: string
@@ -123,10 +122,14 @@ export interface Translations {
     title: string
     subtitle: string
     badge: string
-    placeholderTitle: string
-    placeholderDesc: string
-    specs: Array<{ value: string; label: string }>
+    blueprintHint: string
+    legendLiving: string
+    legendBedroom: string
+    legendWet: string
+    legendTerrace: string
+    explicationTitle: string
     ctaWhatsApp: string
+    ctaViewing: string
     ctaBooklet: string
   }
   calculator: {
@@ -138,14 +141,26 @@ export interface Translations {
     priceLabel: string
     priceHint: string
     downPaymentLabel: string
-    termMonthsLabel: string
+    dpShort: string
+    fullPaymentBadge: string
+    fixedTermLabel: string
+    frequencyLabel: string
+    freqEvery1: string
+    freqEvery2: string
+    freqEvery3: string
+    paymentsUnit: string
     termYearsLabel: string
     rateLabel: string
-    monthsUnit: string
     yearsUnit: string
+    resultTitleFull: string
     resultTitleInstallment: string
     resultTitleMortgage: string
+    fullPaymentTitle: string
+    fullPaymentNote: string
     monthlyPayment: string
+    paymentEvery1: string
+    paymentEvery2: string
+    paymentEvery3: string
     downPaymentAmount: string
     remainderAmount: string
     overpayment: string
@@ -347,7 +362,6 @@ export const translations: Record<Lang, Translations> = {
       },
       map: {
         kuldzhinka: 'Кульджинский тракт',
-        bakad: 'БАКАД →',
         office: 'Офис продаж',
         guard: 'Охрана (КПП)',
         guestParking: 'Гостевой паркинг',
@@ -456,38 +470,49 @@ export const translations: Record<Lang, Translations> = {
       eyebrow: 'Планировочные решения · 169 м² + терраса 32 м²',
       title: 'Свобода организации пространства под вашу семью',
       subtitle:
-        'Перегородки толщиной 10 см возводятся в рамках включённой предчистовой отделки по выбранной вами конфигурации.',
-      badge: 'Раздел в обновлении',
-      placeholderTitle: 'Интерактивные чертежи планировок скоро появятся здесь',
-      placeholderDesc:
-        'Мы готовим детальные архитектурные схемы с расстановкой мебели для публикации на сайте. Уже сейчас вы можете получить актуальные варианты планировок напрямую у менеджера в WhatsApp или скачать PDF-буклет.',
-      specs: [
-        { value: '169 м²', label: 'Общая площадь дома' },
-        { value: '157 м²', label: 'Жилая площадь' },
-        { value: '32 м²', label: 'Крытая терраса' },
-        { value: '3–4 спальни', label: 'Гибкая конфигурация перегородок' },
-      ],
-      ctaWhatsApp: 'Получить планировки в WhatsApp',
+        'Перегородки толщиной 10 см возводятся в рамках включённой предчистовой отделки по выбранной вами конфигурации. Ниже — 4 реализованных архитектурных сценария на основе реальных проектов жителей Apple Village.',
+      badge: '4 реальных проекта · Потолки до 5 м',
+      blueprintHint: 'Нажмите или наведите на комнату',
+      legendLiving: 'Гостиная / кухня',
+      legendBedroom: 'Спальни / кабинет',
+      legendWet: 'Санузлы / хамам',
+      legendTerrace: 'Терраса / 2-й ярус',
+      explicationTitle: 'Экспликация помещений',
+      ctaWhatsApp: 'Обсудить эту планировку в WhatsApp',
+      ctaViewing: 'Записаться на просмотр',
       ctaBooklet: 'Скачать презентацию (PDF)',
     },
     calculator: {
       eyebrow: 'Условия приобретения',
       title: 'Калькулятор рассрочки 0% и ипотеки',
       subtitle:
-        'Рассчитайте комфортный график платежей. Прямая беспроцентная рассрочка от застройщика QZNA Development на 1 год при взносе от 30%.',
+        'Рассчитайте удобный график платежей: фиксированная беспроцентная рассрочка 0% от застройщика QZNA Development на 1 год при взносе 30%, 50% или 70%, полная оплата 100%, а также ипотека.',
       modeInstallment: 'Рассрочка 0% от застройщика',
       modeMortgage: 'Ипотека',
       priceLabel: 'Ориентировочная стоимость коттеджа',
       priceHint: 'Точная стоимость зависит от расположения участка — уточните у менеджера',
       downPaymentLabel: 'Первоначальный взнос',
-      termMonthsLabel: 'Срок рассрочки',
+      dpShort: 'первый взнос',
+      fullPaymentBadge: 'полная оплата',
+      fixedTermLabel: 'Срок рассрочки фиксирован: 1 год (12 мес.)',
+      frequencyLabel: 'Периодичность платежей',
+      freqEvery1: 'Каждый месяц',
+      freqEvery2: 'Каждые 2 месяца',
+      freqEvery3: 'Каждые 3 месяца',
+      paymentsUnit: 'платежей',
       termYearsLabel: 'Срок ипотеки',
       rateLabel: 'Ориентировочная ставка',
-      monthsUnit: 'мес.',
       yearsUnit: 'лет',
+      resultTitleFull: 'Условия 100% оплаты',
       resultTitleInstallment: 'Расчёт беспроцентной рассрочки',
       resultTitleMortgage: 'Ориентировочный расчёт ипотеки',
+      fullPaymentTitle: 'Единоразовая оплата 100%',
+      fullPaymentNote:
+        'При 100% оплате действуют индивидуальные условия от застройщика — оставьте заявку или напишите в WhatsApp для персонального предложения.',
       monthlyPayment: 'Ежемесячный платёж',
+      paymentEvery1: 'Ежемесячный платёж',
+      paymentEvery2: 'Платёж каждые 2 месяца',
+      paymentEvery3: 'Платёж каждые 3 месяца',
       downPaymentAmount: 'Первоначальный взнос',
       remainderAmount: 'Сумма остатка',
       overpayment: 'Переплата',
@@ -693,7 +718,6 @@ export const translations: Record<Lang, Translations> = {
       },
       map: {
         kuldzhinka: 'Құлжа тас жолы',
-        bakad: 'ҮАААЖ / BAKAD →',
         office: 'Сату кеңсесі',
         guard: 'Күзет (БӨП)',
         guestParking: 'Қонақ тұрағы',
@@ -802,38 +826,49 @@ export const translations: Record<Lang, Translations> = {
       eyebrow: 'Жоспарлау шешімдері · 169 м² + терраса 32 м²',
       title: 'Отбасыңызға лайық кеңістікті еркін ұйымдастыру',
       subtitle:
-        '10 см ішкі қалқалар бағаға кіретін тазалау алдындағы әрлеу аясында сіздің таңдауыңыз бойынша салынады.',
-      badge: 'Бөлім жаңартылуда',
-      placeholderTitle: 'Интерактивті жоспарлау сызбалары жақында осында жарияланады',
-      placeholderDesc:
-        'Біз сайтқа жиһаз орналасуы көрсетілген егжей-тегжейлі сәулет сызбаларын дайындап жатырмыз. Қазірдің өзінде WhatsApp арқылы менеджерден өзекті жоспарлау нұсқаларын алып немесе PDF-буклетті жүктей аласыз.',
-      specs: [
-        { value: '169 м²', label: 'Үйдің жалпы ауданы' },
-        { value: '157 м²', label: 'Тұрғын ауданы' },
-        { value: '32 м²', label: 'Жабық терраса' },
-        { value: '3–4 жатын бөлме', label: 'Икемді ішкі қалқалар' },
-      ],
-      ctaWhatsApp: 'Жоспарлауды WhatsApp-пен алу',
+        '10 см ішкі қалқалар бағаға кіретін тазалау алдындағы әрлеу аясында сіздің таңдауыңыз бойынша салынады. Төменде Apple Village тұрғындарының нақты жобаларына негізделген 4 сәулеттік сценарий берілген.',
+      badge: '4 нақты жоба · Төбесі 5 м-ге дейін',
+      blueprintHint: 'Бөлмені басыңыз немесе тінтуірді апарыңыз',
+      legendLiving: 'Қонақ бөлме / ас үй',
+      legendBedroom: 'Жатын бөлмелер / кабинет',
+      legendWet: 'Санузелдер / хамам',
+      legendTerrace: 'Терраса / 2-деңгей',
+      explicationTitle: 'Бөлмелер экспликациясы',
+      ctaWhatsApp: 'Осы жоспарлауды WhatsApp-та талқылау',
+      ctaViewing: 'Көруге жазылу',
       ctaBooklet: 'Таныстырылымды жүктеу (PDF)',
     },
     calculator: {
       eyebrow: 'Сатып алу шарттары',
       title: '0% бөліп төлеу және ипотека калькуляторы',
       subtitle:
-        'Ыңғайлы төлем кестесін есептеңіз. QZNA Development құрылыс салушысынан 30% бастапқы жарнамен 1 жылға тікелей пайызсыз бөліп төлеу.',
+        'Ыңғайлы төлем кестесін есептеңіз: QZNA Development құрылыс салушысынан 30%, 50% немесе 70% бастапқы жарнамен 1 жылға 0% бөліп төлеу, 100% толық төлем және ипотека.',
       modeInstallment: 'Құрылыс салушыдан 0% бөліп төлеу',
       modeMortgage: 'Ипотека',
       priceLabel: 'Коттедждің шамамен құны',
       priceHint: 'Нақты бағасы учаскенің орналасуына байланысты — менеджерден нақтылаңыз',
       downPaymentLabel: 'Бастапқы жарна',
-      termMonthsLabel: 'Бөліп төлеу мерзімі',
+      dpShort: 'бастапқы жарна',
+      fullPaymentBadge: 'толық төлем',
+      fixedTermLabel: 'Бөліп төлеу мерзімі: 1 жыл (12 ай)',
+      frequencyLabel: 'Төлем кезеңділігі',
+      freqEvery1: 'Ай сайын',
+      freqEvery2: 'Әр 2 ай сайын',
+      freqEvery3: 'Әр 3 ай сайын',
+      paymentsUnit: 'төлем',
       termYearsLabel: 'Ипотека мерзімі',
       rateLabel: 'Шамамен мөлшерлеме',
-      monthsUnit: 'ай',
       yearsUnit: 'жыл',
+      resultTitleFull: '100% төлем шарттары',
       resultTitleInstallment: 'Пайызсыз бөліп төлеу есебі',
       resultTitleMortgage: 'Ипотеканың алдын ала есебі',
+      fullPaymentTitle: 'Біржолғы 100% төлем',
+      fullPaymentNote:
+        '100% төлем кезінде құрылыс салушыдан жеке шарттар ұсынылады — жеке ұсыныс алу үшін өтінім қалдырыңыз немесе WhatsApp-қа жазыңыз.',
       monthlyPayment: 'Ай сайынғы төлем',
+      paymentEvery1: 'Ай сайынғы төлем',
+      paymentEvery2: 'Әр 2 ай сайынғы төлем',
+      paymentEvery3: 'Әр 3 ай сайынғы төлем',
       downPaymentAmount: 'Бастапқы жарна',
       remainderAmount: 'Қалдық сомасы',
       overpayment: 'Артық төлем',

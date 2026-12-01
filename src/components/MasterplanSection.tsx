@@ -4,7 +4,6 @@ import {
   Calendar,
   Car,
   CheckCircle2,
-  Compass,
   Home,
   MapPin,
   MoveHorizontal,
@@ -292,18 +291,12 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                     </span>
                   </div>
 
-                  {/* Bottom: Sales Office + BAKAD direction */}
-                  <div className="space-y-1.5">
-                    <div className="rounded-lg bg-[#5A3E24] text-[#F6F4EF] border border-[#3E2A17] px-2 py-2.5 flex items-center justify-center gap-1.5 text-center">
-                      <Building2 className="w-3.5 h-3.5 text-[#D5B883] shrink-0" />
-                      <span className="text-[10px] font-semibold leading-tight">
-                        {t.masterplan.map.office}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between rounded-md bg-[#1B332A]/10 px-2 py-1 text-[9px] font-semibold text-[#1B332A]">
-                      <Compass className="w-3 h-3 shrink-0" />
-                      <span>{t.masterplan.map.bakad}</span>
-                    </div>
+                  {/* Bottom: Sales Office */}
+                  <div className="rounded-lg bg-[#5A3E24] text-[#F6F4EF] border border-[#3E2A17] px-2 py-3 flex items-center justify-center gap-1.5 text-center">
+                    <Building2 className="w-3.5 h-3.5 text-[#D5B883] shrink-0" />
+                    <span className="text-[10px] font-semibold leading-tight">
+                      {t.masterplan.map.office}
+                    </span>
                   </div>
                 </div>
 
@@ -326,13 +319,10 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                   </div>
 
                   {/* CENTRAL AVENUE ROAD */}
-                  <div className="h-9 rounded-lg bg-[#424644] px-4 flex items-center justify-between relative overflow-hidden">
+                  <div className="h-9 rounded-lg bg-[#424644] px-4 flex items-center justify-start relative overflow-hidden">
                     <div className="absolute inset-x-4 top-1/2 -translate-y-1/2 border-t border-dashed border-white/40" />
                     <span className="relative z-10 bg-[#424644] px-2 text-[10px] font-medium tracking-wider uppercase text-[#E4DFD5]/85">
                       {t.masterplan.map.street}
-                    </span>
-                    <span className="relative z-10 bg-[#424644] px-2 text-[10px] text-[#D5B883]">
-                      КПП →
                     </span>
                   </div>
 

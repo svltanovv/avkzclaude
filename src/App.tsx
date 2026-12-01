@@ -59,7 +59,7 @@ export default function App() {
           onSelectLotForViewing={handleSelectLotForViewing}
         />
         <ConstructiveSection lang={lang} t={t} />
-        <FloorplansSection lang={lang} t={t} />
+        <FloorplansSection lang={lang} t={t} onBookViewingClick={scrollToViewingForm} />
         <CalculatorSection
           lang={lang}
           t={t}

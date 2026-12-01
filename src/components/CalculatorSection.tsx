@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Calculator, Calendar } from 'lucide-react'
+import { Calculator, Calendar, CheckCircle2 } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { buildCalcWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import { WhatsAppIcon } from './WhatsAppIcon'
@@ -10,6 +10,13 @@ interface CalculatorSectionProps {
   onRequestSchedule: (summary: string) => void
 }
 
+type DownPaymentOption = 30 | 50 | 70 | 100
+type PaymentFrequency = 1 | 2 | 3
+
+const INSTALLMENT_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70, 100]
+const MORTGAGE_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70]
+const FREQUENCY_OPTIONS: PaymentFrequency[] = [1, 2, 3]
+
 function formatKzt(value: number): string {
   return `${Math.round(value).toLocaleString('ru-RU')} ₸`
 }
@@ -17,32 +24,34 @@ function formatKzt(value: number): string {
 export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSectionProps) {
   const [mode, setMode] = useState<'installment' | 'mortgage'>('installment')
   const [priceMln, setPriceMln] = useState<number>(115)
-  const [downPaymentPct, setDownPaymentPct] = useState<number>(30)
-  const [installmentMonths, setInstallmentMonths] = useState<number>(12)
+  const [downPaymentPct, setDownPaymentPct] = useState<DownPaymentOption>(30)
+  const [frequencyMonths, setFrequencyMonths] = useState<PaymentFrequency>(1)
   const [mortgageYears, setMortgageYears] = useState<number>(15)
   const [mortgageRate, setMortgageRate] = useState<number>(16.5)
 
   const handleModeSwitch = (nextMode: 'installment' | 'mortgage') => {
     setMode(nextMode)
-    if (nextMode === 'installment' && downPaymentPct < 30) {
+    if (nextMode === 'mortgage' && downPaymentPct === 100) {
       setDownPaymentPct(30)
     }
   }
 
+  const isFullPayment = mode === 'installment' && downPaymentPct === 100
+
   const calc = useMemo(() => {
     const totalPrice = priceMln * 1_000_000
-    const effectiveDpPct = mode === 'installment' ? Math.max(30, downPaymentPct) : downPaymentPct
-    const downPayment = (totalPrice * effectiveDpPct) / 100
+    const downPayment = (totalPrice * downPaymentPct) / 100
     const remainder = Math.max(0, totalPrice - downPayment)
 
     if (mode === 'installment') {
-      const monthly = remainder / installmentMonths
+      const paymentsCount = downPaymentPct === 100 ? 0 : 12 / frequencyMonths
+      const periodicPayment = paymentsCount > 0 ? remainder / paymentsCount : 0
       return {
         totalPrice,
-        effectiveDpPct,
         downPayment,
         remainder,
-        monthly,
+        paymentsCount,
+        periodicPayment,
         overpayment: 0,
       }
     }
@@ -50,23 +59,45 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
     const monthlyRate = mortgageRate / 100 / 12
     const n = mortgageYears * 12
     const factor = Math.pow(1 + monthlyRate, n)
-    const monthly = monthlyRate > 0 ? (remainder * (monthlyRate * factor)) / (factor - 1) : remainder / n
-    const overpayment = Math.max(0, monthly * n - remainder)
+    const periodicPayment =
+      monthlyRate > 0 ? (remainder * (monthlyRate * factor)) / (factor - 1) : remainder / n
+    const overpayment = Math.max(0, periodicPayment * n - remainder)
 
     return {
       totalPrice,
-      effectiveDpPct,
       downPayment,
       remainder,
-      monthly,
+      paymentsCount: n,
+      periodicPayment,
       overpayment,
     }
-  }, [mode, priceMln, downPaymentPct, installmentMonths, mortgageYears, mortgageRate])
+  }, [mode, priceMln, downPaymentPct, frequencyMonths, mortgageYears, mortgageRate])
+
+  const frequencyLabel =
+    frequencyMonths === 1
+      ? t.calculator.freqEvery1
+      : frequencyMonths === 2
+        ? t.calculator.freqEvery2
+        : t.calculator.freqEvery3
+
+  const paymentResultLabel = isFullPayment
+    ? t.calculator.fullPaymentTitle
+    : mode === 'mortgage'
+      ? t.calculator.monthlyPayment
+      : frequencyMonths === 1
+        ? t.calculator.paymentEvery1
+        : frequencyMonths === 2
+          ? t.calculator.paymentEvery2
+          : t.calculator.paymentEvery3
 
   const summaryString =
     mode === 'installment'
-      ? `${priceMln} млн ₸, ПВ ${calc.effectiveDpPct}% (${formatKzt(calc.downPayment)}), срок ${installmentMonths} мес., платёж ~${formatKzt(calc.monthly)}/мес (0%)`
-      : `${priceMln} млн ₸, ПВ ${calc.effectiveDpPct}% (${formatKzt(calc.downPayment)}), ${mortgageYears} лет под ${mortgageRate}%, платёж ~${formatKzt(calc.monthly)}/мес`
+      ? isFullPayment
+        ? `${priceMln} млн ₸, 100% оплата (${formatKzt(calc.totalPrice)})`
+        : `${priceMln} млн ₸, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), рассрочка 0% на 1 год, график: ${frequencyLabel} (${calc.paymentsCount} платежей по ~${formatKzt(calc.periodicPayment)})`
+      : `${priceMln} млн ₸, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), ипотека на ${mortgageYears} лет под ${mortgageRate}%, платёж ~${formatKzt(calc.periodicPayment)}/мес`
+
+  const dpOptions = mode === 'installment' ? INSTALLMENT_DP_OPTIONS : MORTGAGE_DP_OPTIONS
 
   return (
     <section id="calculator" className="py-16 sm:py-24 bg-[#ECE8DF]/70 border-b border-[#171A18]/8">
@@ -114,7 +145,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
         </div>
 
         <div className="grid lg:grid-cols-12 gap-6 items-stretch">
-          {/* Sliders Panel */}
+          {/* Controls Panel */}
           <div className="lg:col-span-7 rounded-3xl bg-[#FBF9F5] border border-[#171A18]/10 p-6 sm:p-8 space-y-7">
             {/* Property Price */}
             <div className="space-y-3">
@@ -144,66 +175,110 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
               </div>
             </div>
 
-            {/* Down Payment */}
+            {/* Discrete Down Payment Options: ONLY 30%, 50%, 70%, 100% */}
             <div className="space-y-3">
               <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="calc-dp" className="text-sm font-medium text-[#2A2E2B]">
+                <span className="text-sm font-medium text-[#2A2E2B]">
                   {t.calculator.downPaymentLabel}
-                </label>
+                </span>
                 <div className="text-right">
                   <span className="font-display text-xl sm:text-2xl text-[#171A18] font-semibold">
-                    {calc.effectiveDpPct}%
+                    {downPaymentPct}%
                   </span>
                   <span className="text-xs text-[#6E726E] ml-2">
                     ({formatKzt(calc.downPayment)})
                   </span>
                 </div>
               </div>
-              <input
-                id="calc-dp"
-                type="range"
-                min={mode === 'installment' ? 30 : 20}
-                max={80}
-                step={5}
-                value={calc.effectiveDpPct}
-                onChange={(e) => setDownPaymentPct(Number(e.target.value))}
-                data-track="calc_downpayment_change"
-                className="av-range"
-              />
-              <div className="flex items-center justify-between text-[11px] text-[#7A7D79]">
-                <span>{mode === 'installment' ? '30% (мин.)' : '20%'}</span>
-                <span>50%</span>
-                <span>80%</span>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {dpOptions.map((pct) => {
+                  const active = downPaymentPct === pct
+                  return (
+                    <button
+                      key={pct}
+                      type="button"
+                      onClick={() => setDownPaymentPct(pct)}
+                      data-track={`calc_dp_${pct}`}
+                      className={`rounded-2xl border py-3 px-3 text-center transition-all cursor-pointer ${
+                        active
+                          ? 'bg-[#1B332A] text-[#F6F4EF] border-[#1B332A] shadow-sm'
+                          : 'bg-white text-[#2A2E2B] border-[#171A18]/12 hover:border-[#1B332A]/45'
+                      }`}
+                    >
+                      <div className="font-display text-lg font-semibold leading-none">{pct}%</div>
+                      <div
+                        className={`text-[10px] mt-1 ${
+                          active ? 'text-[#D5B883]' : 'text-[#7A7D79]'
+                        }`}
+                      >
+                        {pct === 100 ? t.calculator.fullPaymentBadge : t.calculator.dpShort}
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            {/* Term */}
+            {/* Installment Fixed Term (1 Year) + Payment Frequency (1 / 2 / 3 months) OR Mortgage Controls */}
             {mode === 'installment' ? (
-              <div className="space-y-3">
-                <div className="flex items-baseline justify-between gap-2">
-                  <label htmlFor="calc-months" className="text-sm font-medium text-[#2A2E2B]">
-                    {t.calculator.termMonthsLabel}
-                  </label>
-                  <span className="font-display text-xl sm:text-2xl text-[#171A18] font-semibold">
-                    {installmentMonths} {t.calculator.monthsUnit}
+              <div className="space-y-4">
+                {/* Fixed 1-year badge */}
+                <div className="rounded-2xl bg-[#1B332A]/6 border border-[#1B332A]/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="inline-flex items-center gap-2 font-semibold text-[#1B332A]">
+                    <CheckCircle2 className="w-4 h-4 text-[#8A6D3B]" />
+                    <span>{t.calculator.fixedTermLabel}</span>
                   </span>
+                  <span className="font-semibold text-[#8A6D3B]">0%</span>
                 </div>
-                <input
-                  id="calc-months"
-                  type="range"
-                  min={3}
-                  max={12}
-                  step={1}
-                  value={installmentMonths}
-                  onChange={(e) => setInstallmentMonths(Number(e.target.value))}
-                  data-track="calc_term_installment_change"
-                  className="av-range"
-                />
-                <div className="flex items-center justify-between text-[11px] text-[#7A7D79]">
-                  <span>3 {t.calculator.monthsUnit}</span>
-                  <span>6 {t.calculator.monthsUnit}</span>
-                  <span>12 {t.calculator.monthsUnit} (0%)</span>
-                </div>
+
+                {!isFullPayment ? (
+                  <div className="space-y-3">
+                    <span className="block text-sm font-medium text-[#2A2E2B]">
+                      {t.calculator.frequencyLabel}
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {FREQUENCY_OPTIONS.map((freq) => {
+                        const active = frequencyMonths === freq
+                        const count = 12 / freq
+                        const label =
+                          freq === 1
+                            ? t.calculator.freqEvery1
+                            : freq === 2
+                              ? t.calculator.freqEvery2
+                              : t.calculator.freqEvery3
+                        return (
+                          <button
+                            key={freq}
+                            type="button"
+                            onClick={() => setFrequencyMonths(freq)}
+                            data-track={`calc_freq_${freq}m`}
+                            className={`rounded-2xl border py-3 px-3.5 text-left transition-all cursor-pointer ${
+                              active
+                                ? 'bg-[#1B332A] text-[#F6F4EF] border-[#1B332A] shadow-sm'
+                                : 'bg-white text-[#2A2E2B] border-[#171A18]/12 hover:border-[#1B332A]/45'
+                            }`}
+                          >
+                            <div className="text-xs sm:text-sm font-semibold leading-snug">
+                              {label}
+                            </div>
+                            <div
+                              className={`text-[11px] mt-1 ${
+                                active ? 'text-[#D5B883]' : 'text-[#7A7D79]'
+                              }`}
+                            >
+                              {count} {t.calculator.paymentsUnit}
+                            </div>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-2xl bg-[#F6EEDB]/70 border border-[#C9A96E]/40 p-4 text-xs sm:text-sm text-[#57421B] leading-relaxed">
+                    {t.calculator.fullPaymentNote}
+                  </div>
+                )}
               </div>
             ) : (
               <div className="grid sm:grid-cols-2 gap-6">
@@ -270,21 +345,30 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 <Calculator className="w-4 h-4" />
                 <span>
                   {mode === 'installment'
-                    ? t.calculator.resultTitleInstallment
+                    ? isFullPayment
+                      ? t.calculator.resultTitleFull
+                      : t.calculator.resultTitleInstallment
                     : t.calculator.resultTitleMortgage}
                 </span>
               </div>
 
               <div className="pb-5 border-b border-white/12">
-                <div className="text-xs text-[#DCE3DF]/75">{t.calculator.monthlyPayment}</div>
+                <div className="text-xs text-[#DCE3DF]/75">{paymentResultLabel}</div>
                 <div className="font-display text-3xl sm:text-4xl text-[#F6F4EF] mt-1">
-                  {formatKzt(calc.monthly)}
+                  {isFullPayment ? formatKzt(calc.totalPrice) : formatKzt(calc.periodicPayment)}
                 </div>
+                {mode === 'installment' && !isFullPayment && (
+                  <div className="text-xs text-[#D5B883] mt-1">
+                    {calc.paymentsCount} {t.calculator.paymentsUnit} · {frequencyLabel}
+                  </div>
+                )}
               </div>
 
               <dl className="space-y-3 text-sm">
                 <div className="flex items-center justify-between gap-4">
-                  <dt className="text-[#DCE3DF]/75">{t.calculator.downPaymentAmount}</dt>
+                  <dt className="text-[#DCE3DF]/75">
+                    {t.calculator.downPaymentAmount} ({downPaymentPct}%)
+                  </dt>
                   <dd className="font-semibold text-[#F6F4EF]">{formatKzt(calc.downPayment)}</dd>
                 </div>
                 <div className="flex items-center justify-between gap-4">
