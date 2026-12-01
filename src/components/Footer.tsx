@@ -17,7 +17,7 @@ interface FooterProps {
 
 export function Footer({ lang, t }: FooterProps) {
   return (
-    <footer className="bg-[#111513] text-[#E4DFD5] border-t border-white/10 pt-12 pb-24 sm:pb-12">
+    <footer className="bg-[#111513] text-[#E4DFD5] border-t border-white/10 pt-12 pb-28 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid md:grid-cols-12 gap-8 pb-10 border-b border-white/10">
           <div className="md:col-span-6 space-y-3.5">

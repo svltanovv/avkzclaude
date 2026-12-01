@@ -186,6 +186,14 @@ export interface Translations {
     label: string
     aria: string
   }
+  stickyBar: {
+    status: string
+    substatus: string
+    call: string
+    whatsapp: string
+    request: string
+    whatsappAria: string
+  }
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -235,9 +243,9 @@ export const translations: Record<Lang, Translations> = {
         },
         {
           id: 'banya',
-          metric: '2 бани + зал',
-          title: 'Мужская и женская бани, тренажёрный зал',
-          desc: 'Отделка натуральным деревом и гималайской солью, а также собственный закрытый фитнес-зал в шаге от дома.',
+          metric: '2 бани',
+          title: 'Мужская и женская бани',
+          desc: 'Раздельные мужская и женская бани с отделкой из натурального дерева и гималайской соли в шаге от дома.',
           imageKey: 'banya',
         },
         {
@@ -515,6 +523,14 @@ export const translations: Record<Lang, Translations> = {
       label: 'WhatsApp',
       aria: 'Написать в WhatsApp по КГ Apple Village',
     },
+    stickyBar: {
+      status: 'КГ Apple Village · Свободно 8 коттеджей',
+      substatus: 'Рассрочка 0% от 30% ПВ · с. Туздыбастау',
+      call: 'Позвонить',
+      whatsapp: 'WhatsApp',
+      request: 'Оставить заявку',
+      whatsappAria: 'Написать в WhatsApp по КГ Apple Village',
+    },
   },
   kz: {
     nav: {
@@ -562,9 +578,9 @@ export const translations: Record<Lang, Translations> = {
         },
         {
           id: 'banya',
-          metric: '2 монша + зал',
-          title: 'Ерлер және әйелдер моншасы, жаттығу залы',
-          desc: 'Табиғи ағаш пен гималай тұзымен әрленген қос монша және үйіңізден бір қадам жердегі жабық фитнес-зал.',
+          metric: '2 монша',
+          title: 'Ерлер және әйелдер моншасы',
+          desc: 'Табиғи ағаш пен гималай тұзымен әрленген бөлек ерлер және әйелдер моншасы үйіңізден бір қадам жерде.',
           imageKey: 'banya',
         },
         {
@@ -841,6 +857,14 @@ export const translations: Record<Lang, Translations> = {
     floatingWa: {
       label: 'WhatsApp',
       aria: 'Apple Village бойынша WhatsApp-қа жазу',
+    },
+    stickyBar: {
+      status: 'Apple Village · 8 бос коттедж бар',
+      substatus: '30% ПВ-дан 0% бөліп төлеу · Тұздыбастау а.',
+      call: 'Қоңырау шалу',
+      whatsapp: 'WhatsApp',
+      request: 'Өтінім қалдыру',
+      whatsappAria: 'Apple Village бойынша WhatsApp-қа жазу',
     },
   },
 }

@@ -11,7 +11,7 @@ import { FloorplansSection } from './components/FloorplansSection'
 import { CalculatorSection } from './components/CalculatorSection'
 import { LocationAndFormSection } from './components/LocationAndFormSection'
 import { Footer } from './components/Footer'
-import { FloatingWhatsApp } from './components/FloatingWhatsApp'
+import { StickyActionBar } from './components/StickyActionBar'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('ru')
@@ -76,7 +76,7 @@ export default function App() {
       </main>
 
       <Footer lang={lang} t={t} />
-      <FloatingWhatsApp lang={lang} t={t} />
+      <StickyActionBar lang={lang} t={t} onRequestClick={scrollToViewingForm} />
     </div>
   )
 }

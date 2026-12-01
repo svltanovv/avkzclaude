@@ -5,13 +5,13 @@ import {
   Car,
   CheckCircle2,
   Compass,
-  Dumbbell,
   Home,
   MapPin,
   MessageCircle,
   MoveHorizontal,
   Shield,
   Trees,
+  Trophy,
   Waves,
 } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
@@ -361,7 +361,7 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                             title={t.masterplan.map.sportPlayground}
                             className="h-[66px] rounded-md bg-[#E6D6B8] border border-[#B8955A]/60 text-[#3F2E14] flex flex-col items-center justify-center text-center px-0.5"
                           >
-                            <Dumbbell className="w-3.5 h-3.5 text-[#8A6D3B] mb-0.5 shrink-0" />
+                            <Trophy className="w-3.5 h-3.5 text-[#8A6D3B] mb-0.5 shrink-0" />
                             <span className="text-[7.5px] font-semibold leading-[1.1]">
                               {t.masterplan.map.sportPlayground}
                             </span>
