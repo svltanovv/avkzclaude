@@ -52,7 +52,7 @@ export default function App() {
 
       <main className="flex-1">
         <HeroSection t={t} onBookViewingClick={scrollToViewingForm} />
-        <InfrastructureSection t={t} />
+        <InfrastructureSection t={t} onBookViewingClick={scrollToViewingForm} />
         <MasterplanSection
           lang={lang}
           t={t}

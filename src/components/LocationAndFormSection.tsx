@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, ExternalLink, MapPin, MessageCircle, Phone, Send, X } from 'lucide-react'
+import { CheckCircle2, ExternalLink, MapPin, Phone, Send, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import type { Lot } from '../services/lotsService'
 import { getClientIds, getStoredUtmParams, trackEvent } from '../utils/tracking'
@@ -10,6 +10,7 @@ import {
   type Lang,
 } from '../utils/whatsapp'
 import villageAerialImg from '../assets/photos/village-aerial.jpg'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface LocationAndFormSectionProps {
   lang: Lang
@@ -245,7 +246,7 @@ export function LocationAndFormSection({
                   data-track="whatsapp_after_form_success"
                   className="inline-flex items-center gap-2 rounded-full bg-[#1B332A] text-[#F6F4EF] text-xs font-semibold px-5 py-2.5 mt-1"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#78C994]" />
+                  <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
                   <span>{t.location.whatsappFallback}</span>
                 </a>
               </div>
@@ -334,7 +335,7 @@ export function LocationAndFormSection({
                       data-track="whatsapp_form_error_fallback"
                       className="inline-flex items-center gap-2 font-semibold text-[#1B332A] underline underline-offset-4"
                     >
-                      <MessageCircle className="w-4 h-4 text-[#25A25A]" />
+                      <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
                       <span>{t.location.whatsappFallback}</span>
                     </a>
                   </div>

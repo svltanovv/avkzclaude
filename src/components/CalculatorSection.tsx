@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
-import { Calculator, Calendar, MessageCircle } from 'lucide-react'
+import { Calculator, Calendar } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { buildCalcWhatsAppUrl, type Lang } from '../utils/whatsapp'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface CalculatorSectionProps {
   lang: Lang
@@ -319,7 +320,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 data-track="whatsapp_calc_inquiry"
                 className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:bg-white/8 text-[#F6F4EF] font-medium text-sm py-3 px-5 transition-colors"
               >
-                <MessageCircle className="w-4 h-4 text-[#78C994]" />
+                <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
                 <span>{t.calculator.ctaWhatsAppCalc}</span>
               </a>
 

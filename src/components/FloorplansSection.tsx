@@ -1,6 +1,7 @@
-import { Compass, FileDown, MessageCircle, Ruler } from 'lucide-react'
+import { Compass, FileDown, Ruler } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface FloorplansSectionProps {
   lang: Lang
@@ -120,7 +121,7 @@ export function FloorplansSection({ lang, t }: FloorplansSectionProps) {
                   data-track="whatsapp_floorplans"
                   className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] font-semibold text-sm px-6 py-3.5 transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4" />
+                  <WhatsAppIcon className="w-[18px] h-[18px]" />
                   <span>{t.floorplans.ctaWhatsApp}</span>
                 </a>
 

@@ -7,7 +7,6 @@ import {
   Compass,
   Home,
   MapPin,
-  MessageCircle,
   MoveHorizontal,
   Shield,
   Trees,
@@ -18,6 +17,7 @@ import type { Translations } from '../i18n/translations'
 import { fetchLots, type Lot, type LotStatus } from '../services/lotsService'
 import { buildLotWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import logoBlackHorizontal from '../assets/logos/av-logo-horizontal-black.svg'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface MasterplanSectionProps {
   lang: Lang
@@ -492,7 +492,7 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                   data-lot-id={selectedLot.id}
                   className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:border-[#C9A96E]/60 hover:bg-white/5 text-[#F6F4EF] font-medium text-sm py-3 px-5 transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#78C994]" />
+                  <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
                   <span>{t.masterplan.detail.ctaWhatsAppLot}</span>
                 </a>
               </div>

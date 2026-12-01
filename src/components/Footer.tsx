@@ -1,4 +1,4 @@
-import { FileDown, MessageCircle, Phone } from 'lucide-react'
+import { FileDown, Phone } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import {
   BOOKLET_FILENAME,
@@ -9,6 +9,7 @@ import {
   type Lang,
 } from '../utils/whatsapp'
 import logoWhiteHorizontal from '../assets/logos/av-logo-horizontal-white.svg'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface FooterProps {
   lang: Lang
@@ -56,7 +57,7 @@ export function Footer({ lang, t }: FooterProps) {
                 data-track="whatsapp_footer"
                 className="inline-flex items-center gap-2 text-xs text-[#A8C9B5] hover:text-white transition-colors"
               >
-                <MessageCircle className="w-3.5 h-3.5" />
+                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
                 <span>WhatsApp · Apple Village</span>
               </a>
             </div>

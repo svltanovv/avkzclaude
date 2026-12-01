@@ -37,6 +37,12 @@ export interface Translations {
       desc: string
       imageKey: 'pool' | 'banya' | 'alley' | 'playground' | 'security'
     }>
+    videoEyebrow: string
+    videoTitle: string
+    videoSubtitle: string
+    videoHighlights: string[]
+    videoCtaViewing: string
+    videoCtaYoutube: string
     utilitiesEyebrow: string
     utilitiesTitle: string
     utilitiesSubtitle: string
@@ -270,6 +276,17 @@ export const translations: Record<Lang, Translations> = {
           imageKey: 'security',
         },
       ],
+      videoEyebrow: 'Видеообзор городка',
+      videoTitle: 'Посмотрите на Apple Village вживую',
+      videoSubtitle:
+        'Короткая прогулка по территории готового городка: архитектура коттеджей, озеленённые улицы, зона отдыха с бассейном и атмосфера тихого закрытого квартала у Алматы.',
+      videoHighlights: [
+        'Готовые дома и благоустроенная территория',
+        'Приватный закрытый периметр с 2 КПП',
+        'Всесезонный бассейн 200 м², 2 бани и аллея 700 м',
+      ],
+      videoCtaViewing: 'Записаться на просмотр',
+      videoCtaYoutube: 'Открыть на YouTube',
       utilitiesEyebrow: 'Городской комфорт за городом',
       utilitiesTitle: 'Центральные коммуникации уже заведены в каждый дом',
       utilitiesSubtitle:
@@ -605,6 +622,17 @@ export const translations: Record<Lang, Translations> = {
           imageKey: 'security',
         },
       ],
+      videoEyebrow: 'Қалашыққа бейнешолу',
+      videoTitle: 'Apple Village-ді тірідей көріңіз',
+      videoSubtitle:
+        'Дайын қалашық аумағына қысқаша шолу: коттедждердің сәулеті, көгалдандырылған көшелер, бассейні бар демалыс аймағы және Алматы маңындағы тыныш жабық орта.',
+      videoHighlights: [
+        'Дайын үйлер және абаттандырылған аумақ',
+        '2 БӨП бар жабық қауіпсіз периметр',
+        '200 м² жылытылатын бассейн, 2 монша және 700 м аллея',
+      ],
+      videoCtaViewing: 'Көруге жазылу',
+      videoCtaYoutube: 'YouTube-та ашу',
       utilitiesEyebrow: 'Қала сыртындағы қалалық жайлылық',
       utilitiesTitle: 'Орталық коммуникациялар әр үйге кіргізілген',
       utilitiesSubtitle:

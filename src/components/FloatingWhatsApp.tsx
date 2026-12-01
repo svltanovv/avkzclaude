@@ -1,6 +1,6 @@
-import { MessageCircle } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
+import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface FloatingWhatsAppProps {
   lang: Lang
@@ -21,7 +21,7 @@ export function FloatingWhatsApp({ lang, t }: FloatingWhatsAppProps) {
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6BD08B] opacity-75" />
         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#46B86C]" />
       </span>
-      <MessageCircle className="w-4 h-4 text-[#78C994]" />
+      <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
       <span className="text-xs sm:text-sm font-semibold tracking-wide">
         {t.floatingWa.label}
       </span>
