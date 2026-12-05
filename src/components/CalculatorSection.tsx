@@ -34,6 +34,13 @@ const PRICE_LABEL_BY_DP: Record<DownPaymentOption, string> = {
   100: '110 млн ₸',
 }
 
+function ruPayments(n: number): string {
+  const m10 = n % 10, m100 = n % 100
+  if (m10 === 1 && m100 !== 11) return 'платёж'
+  if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return 'платежа'
+  return 'платежей'
+}
+
 function formatKzt(value: number): string {
   return `${Math.round(value).toLocaleString('ru-RU')} ₸`
 }
@@ -119,7 +126,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
     mode === 'installment'
       ? isFullPayment
         ? `100% оплата — ${formatMln(calc.totalPrice)} (157 м² жилая + 32 м² терраса, 6 соток ИЖС)`
-        : `${formatMln(calc.totalPrice)}, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), рассрочка 0% на 1 год, график: ${frequencyLabel} (${calc.paymentsCount} платежей по ${formatKzt(calc.periodicPayment)})`
+        : `${formatMln(calc.totalPrice)}, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), рассрочка 0% на 1 год, график: ${frequencyLabel} (${calc.paymentsCount} ${ruPayments(calc.paymentsCount)} по ${formatKzt(calc.periodicPayment)})`
       : `${formatMln(calc.totalPrice)}, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), ипотека на ${mortgageYears} лет под ${mortgageRate}%, платёж ~${formatKzt(calc.periodicPayment)}/мес`
 
   const dpOptions = mode === 'installment' ? INSTALLMENT_DP_OPTIONS : MORTGAGE_DP_OPTIONS
@@ -303,7 +310,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                                 active ? 'text-[#D5B883]' : 'text-[#7A7D79]'
                               }`}
                             >
-                              {count} {t.calculator.paymentsUnit}
+                              {count} {lang === 'kz' ? t.calculator.paymentsUnit : ruPayments(count)}
                             </div>
                           </button>
                         )
@@ -395,7 +402,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 </div>
                 {mode === 'installment' && !isFullPayment && (
                   <div className="text-xs text-[#D5B883] mt-1">
-                    {calc.paymentsCount} {t.calculator.paymentsUnit} · {frequencyLabel}
+                    {calc.paymentsCount} {lang === 'kz' ? t.calculator.paymentsUnit : ruPayments(calc.paymentsCount)} · {frequencyLabel}
                   </div>
                 )}
               </div>

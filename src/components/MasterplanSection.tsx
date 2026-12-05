@@ -428,10 +428,10 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                 <div className="rounded-xl bg-white/[0.04] border border-white/8 p-3.5">
                   <div className="text-[11px] text-[#B7B5AE]">{t.masterplan.detail.totalArea}</div>
                   <div className="font-display text-xl text-[#F6F4EF] mt-0.5">
-                    {selectedLot.houseAreaTotal} м²
+                    {selectedLot.houseAreaLiving} м²
                   </div>
                   <div className="text-[11px] text-[#C9A96E] mt-0.5">
-                    {t.masterplan.detail.livingArea}: {selectedLot.houseAreaLiving} м²
+                    {t.masterplan.detail.livingArea}
                   </div>
                 </div>
 

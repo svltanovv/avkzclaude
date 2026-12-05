@@ -46,8 +46,8 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   }, [isLightboxOpen])
 
   const waText = isKz
-    ? `Сәлеметсіз бе! Apple Village коттедж қалашығындағы «${activePlan.tabKz}» (${activePlan.totalAreaLabel}) жоспарлау нұсқасы қызықтырады. Толығырақ сызбаларды жібере аласыз ба?`
-    : `Здравствуйте! Понравился вариант планировки «${activePlan.tabRu}» (${activePlan.totalAreaLabel}) в КГ Apple Village. Подскажите подробнее и отправьте чертежи.`
+    ? `Сәлеметсіз бе! Apple Village коттедж қалашығындағы «${activePlan.tabKz}» жоспарлау нұсқасы қызықтырады. Толығырақ сызбаларды жібере аласыз ба?`
+    : `Здравствуйте! Понравился вариант планировки «${activePlan.tabRu}» в КГ Apple Village. Подскажите подробнее и отправьте чертежи.`
 
   const renderPlanStage = (large: boolean) => (
     <div className="relative rounded-2xl overflow-hidden border border-[#C9A96E]/25 bg-[#111513] shadow-2xl">
@@ -95,7 +95,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   e.stopPropagation()
                   setActiveRoomId((prev) => (prev === room.id ? null : room.id))
                 }}
-                aria-label={`${room.num}. ${roomName} (${room.area})`}
+                aria-label={`${room.num}. ${roomName}`}
                 className={`relative flex items-center justify-center rounded-full border backdrop-blur-md font-bold transition-all duration-200 cursor-pointer ${
                   large ? 'w-7 h-7 sm:w-8 sm:h-8 text-xs' : 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-[11px]'
                 } ${
@@ -113,9 +113,6 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 >
                   <div className="text-[11px] sm:text-xs font-semibold text-[#F6F4EF] leading-tight">
                     {roomName}
-                  </div>
-                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#D5B883] leading-tight mt-0.5">
-                    {room.area}
                   </div>
                 </div>
               )}
@@ -268,7 +265,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
                   <div className="font-display text-base sm:text-lg text-[#D5B883]">
-                    {activePlan.totalAreaLabel}
+                    157 м²
                   </div>
                   <div className="text-[10px] text-[#B7B5AE] mt-0.5 leading-tight">
                     {terraceLabel}
@@ -335,7 +332,6 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                           </span>
                           <span className="truncate">{isKz ? room.nameKz : room.nameRu}</span>
                         </span>
-                        <span className="font-semibold text-[#D5B883] shrink-0">{room.area}</span>
                       </button>
                     )
                   })}

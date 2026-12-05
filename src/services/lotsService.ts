@@ -39,7 +39,7 @@ export interface Lot {
  *   position int not null (1..21 horizontal grid slot)
  *   status text not null check (status in ('available', 'reserved', 'sold'))
  *   land_area_sotok numeric default 6
- *   house_area_total numeric default 169
+ *   house_area_total numeric default 157
  *   house_area_living numeric default 157
  *   terrace_area numeric default 32
  *   purpose text default 'ИЖС'
@@ -72,7 +72,7 @@ export async function fetchLots(): Promise<{ lots: Lot[]; source: 'supabase' | '
             position: Number(r.position),
             status: (r.status === 'sold' || r.status === 'reserved' ? r.status : 'available') as LotStatus,
             landAreaSotok: Number(r.land_area_sotok ?? 6),
-            houseAreaTotal: Number(r.house_area_total ?? 169),
+            houseAreaTotal: Number(r.house_area_total ?? 157),
             houseAreaLiving: Number(r.house_area_living ?? 157),
             terraceArea: Number(r.terrace_area ?? 32),
             purpose: String(r.purpose ?? 'ИЖС'),
