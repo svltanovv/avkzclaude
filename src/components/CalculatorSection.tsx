@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Calculator, Calendar, CheckCircle2 } from 'lucide-react'
+import { Calculator, Calendar, CheckCircle2, Home } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { buildCalcWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import { WhatsAppIcon } from './WhatsAppIcon'
@@ -17,13 +17,34 @@ const INSTALLMENT_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70, 100]
 const MORTGAGE_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70]
 const FREQUENCY_OPTIONS: PaymentFrequency[] = [1, 2, 3]
 
+const BASE_LIST_PRICE = 120_000_000
+const MORTGAGE_FIXED_PRICE = 110_000_000
+
+const FIXED_PRICE_BY_DP: Record<DownPaymentOption, number> = {
+  30: 120_000_000,
+  50: 115_000_000,
+  70: 112_500_000,
+  100: 110_000_000,
+}
+
+const PRICE_LABEL_BY_DP: Record<DownPaymentOption, string> = {
+  30: '120 млн ₸',
+  50: '115 млн ₸',
+  70: '112,5 млн ₸',
+  100: '110 млн ₸',
+}
+
 function formatKzt(value: number): string {
   return `${Math.round(value).toLocaleString('ru-RU')} ₸`
 }
 
+function formatMln(value: number): string {
+  const mln = value / 1_000_000
+  return `${Number.isInteger(mln) ? mln : mln.toLocaleString('ru-RU', { maximumFractionDigits: 1 })} млн ₸`
+}
+
 export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSectionProps) {
   const [mode, setMode] = useState<'installment' | 'mortgage'>('installment')
-  const [priceMln, setPriceMln] = useState<number>(115)
   const [downPaymentPct, setDownPaymentPct] = useState<DownPaymentOption>(30)
   const [frequencyMonths, setFrequencyMonths] = useState<PaymentFrequency>(1)
   const [mortgageYears, setMortgageYears] = useState<number>(15)
@@ -39,9 +60,11 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
   const isFullPayment = mode === 'installment' && downPaymentPct === 100
 
   const calc = useMemo(() => {
-    const totalPrice = priceMln * 1_000_000
+    const totalPrice =
+      mode === 'installment' ? FIXED_PRICE_BY_DP[downPaymentPct] : MORTGAGE_FIXED_PRICE
     const downPayment = (totalPrice * downPaymentPct) / 100
     const remainder = Math.max(0, totalPrice - downPayment)
+    const savings = Math.max(0, BASE_LIST_PRICE - totalPrice)
 
     if (mode === 'installment') {
       const paymentsCount = downPaymentPct === 100 ? 0 : 12 / frequencyMonths
@@ -50,6 +73,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
         totalPrice,
         downPayment,
         remainder,
+        savings,
         paymentsCount,
         periodicPayment,
         overpayment: 0,
@@ -67,11 +91,12 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
       totalPrice,
       downPayment,
       remainder,
+      savings,
       paymentsCount: n,
       periodicPayment,
       overpayment,
     }
-  }, [mode, priceMln, downPaymentPct, frequencyMonths, mortgageYears, mortgageRate])
+  }, [mode, downPaymentPct, frequencyMonths, mortgageYears, mortgageRate])
 
   const frequencyLabel =
     frequencyMonths === 1
@@ -93,9 +118,9 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
   const summaryString =
     mode === 'installment'
       ? isFullPayment
-        ? `${priceMln} млн ₸, 100% оплата (${formatKzt(calc.totalPrice)})`
-        : `${priceMln} млн ₸, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), рассрочка 0% на 1 год, график: ${frequencyLabel} (${calc.paymentsCount} платежей по ~${formatKzt(calc.periodicPayment)})`
-      : `${priceMln} млн ₸, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), ипотека на ${mortgageYears} лет под ${mortgageRate}%, платёж ~${formatKzt(calc.periodicPayment)}/мес`
+        ? `100% оплата — ${formatMln(calc.totalPrice)} (157 м² жилая + 32 м² терраса, 6 соток ИЖС)`
+        : `${formatMln(calc.totalPrice)}, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), рассрочка 0% на 1 год, график: ${frequencyLabel} (${calc.paymentsCount} платежей по ${formatKzt(calc.periodicPayment)})`
+      : `${formatMln(calc.totalPrice)}, ПВ ${downPaymentPct}% (${formatKzt(calc.downPayment)}), ипотека на ${mortgageYears} лет под ${mortgageRate}%, платёж ~${formatKzt(calc.periodicPayment)}/мес`
 
   const dpOptions = mode === 'installment' ? INSTALLMENT_DP_OPTIONS : MORTGAGE_DP_OPTIONS
 
@@ -147,35 +172,32 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
         <div className="grid lg:grid-cols-12 gap-6 items-stretch">
           {/* Controls Panel */}
           <div className="lg:col-span-7 rounded-3xl bg-[#FBF9F5] border border-[#171A18]/10 p-6 sm:p-8 space-y-7">
-            {/* Property Price */}
-            <div className="space-y-3">
-              <div className="flex items-baseline justify-between gap-2">
-                <label htmlFor="calc-price" className="text-sm font-medium text-[#2A2E2B]">
-                  {t.calculator.priceLabel}
-                </label>
-                <span className="font-display text-xl sm:text-2xl text-[#1B332A] font-semibold">
-                  {formatKzt(calc.totalPrice)}
-                </span>
+            {/* Fixed Cottage Spec + Dynamic Fixed Price Banner */}
+            <div className="rounded-2xl bg-white border border-[#171A18]/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8A6D3B]">
+                  <Home className="w-3.5 h-3.5" />
+                  <span>{t.calculator.fixedSpecBadge}</span>
+                </div>
+                <div className="text-sm sm:text-[15px] font-semibold text-[#171A18]">
+                  {t.calculator.fixedSpecValue}
+                </div>
+                <p className="text-xs text-[#6E726E]">{t.calculator.priceHint}</p>
               </div>
-              <input
-                id="calc-price"
-                type="range"
-                min={85}
-                max={160}
-                step={5}
-                value={priceMln}
-                onChange={(e) => setPriceMln(Number(e.target.value))}
-                data-track="calc_price_change"
-                className="av-range"
-              />
-              <div className="flex items-center justify-between text-[11px] text-[#7A7D79]">
-                <span>85 млн ₸</span>
-                <span>{t.calculator.priceHint}</span>
-                <span>160 млн ₸</span>
+              <div className="sm:text-right shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-[#171A18]/8">
+                <div className="text-[11px] text-[#7A7D79]">{t.calculator.priceLabel}</div>
+                <div className="font-display text-2xl sm:text-[28px] text-[#1B332A] font-semibold leading-tight">
+                  {formatMln(calc.totalPrice)}
+                </div>
+                {calc.savings > 0 && (
+                  <div className="inline-block mt-1 rounded-full bg-[#1B332A]/8 px-2.5 py-0.5 text-[11px] font-semibold text-[#1B332A]">
+                    {t.calculator.savingsPrefix} {formatMln(calc.savings)}
+                  </div>
+                )}
               </div>
             </div>
 
-            {/* Discrete Down Payment Options: ONLY 30%, 50%, 70%, 100% */}
+            {/* Discrete Down Payment Options with Fixed Prices: 30% -> 120M, 50% -> 115M, 70% -> 112.5M, 100% -> 110M */}
             <div className="space-y-3">
               <div className="flex items-baseline justify-between gap-2">
                 <span className="text-sm font-medium text-[#2A2E2B]">
@@ -191,7 +213,13 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div
+                className={`grid gap-2.5 ${
+                  mode === 'installment'
+                    ? 'grid-cols-2 sm:grid-cols-4'
+                    : 'grid-cols-3'
+                }`}
+              >
                 {dpOptions.map((pct) => {
                   const active = downPaymentPct === pct
                   return (
@@ -200,16 +228,25 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                       type="button"
                       onClick={() => setDownPaymentPct(pct)}
                       data-track={`calc_dp_${pct}`}
-                      className={`rounded-2xl border py-3 px-3 text-center transition-all cursor-pointer ${
+                      className={`rounded-2xl border py-3.5 px-3 text-center transition-all cursor-pointer ${
                         active
                           ? 'bg-[#1B332A] text-[#F6F4EF] border-[#1B332A] shadow-sm'
                           : 'bg-white text-[#2A2E2B] border-[#171A18]/12 hover:border-[#1B332A]/45'
                       }`}
                     >
-                      <div className="font-display text-lg font-semibold leading-none">{pct}%</div>
+                      <div className="font-display text-xl font-semibold leading-none">{pct}%</div>
                       <div
-                        className={`text-[10px] mt-1 ${
-                          active ? 'text-[#D5B883]' : 'text-[#7A7D79]'
+                        className={`text-[11px] font-semibold mt-1.5 ${
+                          active ? 'text-[#E6D1A7]' : 'text-[#1B332A]'
+                        }`}
+                      >
+                        {mode === 'installment'
+                          ? PRICE_LABEL_BY_DP[pct]
+                          : formatMln(MORTGAGE_FIXED_PRICE)}
+                      </div>
+                      <div
+                        className={`text-[10px] mt-0.5 ${
+                          active ? 'text-[#DCE3DF]/75' : 'text-[#7A7D79]'
                         }`}
                       >
                         {pct === 100 ? t.calculator.fullPaymentBadge : t.calculator.dpShort}
@@ -223,7 +260,6 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
             {/* Installment Fixed Term (1 Year) + Payment Frequency (1 / 2 / 3 months) OR Mortgage Controls */}
             {mode === 'installment' ? (
               <div className="space-y-4">
-                {/* Fixed 1-year badge */}
                 <div className="rounded-2xl bg-[#1B332A]/6 border border-[#1B332A]/15 px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
                   <span className="inline-flex items-center gap-2 font-semibold text-[#1B332A]">
                     <CheckCircle2 className="w-4 h-4 text-[#8A6D3B]" />
@@ -365,6 +401,10 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
               </div>
 
               <dl className="space-y-3 text-sm">
+                <div className="flex items-center justify-between gap-4">
+                  <dt className="text-[#DCE3DF]/75">{t.calculator.priceLabel}</dt>
+                  <dd className="font-semibold text-[#F6F4EF]">{formatKzt(calc.totalPrice)}</dd>
+                </div>
                 <div className="flex items-center justify-between gap-4">
                   <dt className="text-[#DCE3DF]/75">
                     {t.calculator.downPaymentAmount} ({downPaymentPct}%)
