@@ -169,33 +169,48 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
         </div>
 
         {/* Variant Switcher Tabs */}
-        <div className="flex flex-wrap gap-2 mb-7">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 mb-7">
           {FLOORPLAN_VARIANTS.map((variant, idx) => {
             const selected = variant.id === activePlan.id
             return (
               <button
                 key={variant.id}
                 type="button"
+                aria-pressed={selected}
                 onClick={() => {
                   setActiveId(variant.id)
                   setActiveRoomId(null)
                   setRoom3d(null)
                 }}
                 data-track={`floorplan_tab_${variant.id}`}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
+                className={`group relative flex items-center gap-3 rounded-2xl px-3.5 sm:px-4 py-3 sm:py-3.5 text-left border-2 transition-all duration-200 cursor-pointer ${
                   selected
-                    ? 'bg-[#C9A96E] text-[#141816] border-[#C9A96E] font-semibold shadow-md'
-                    : 'bg-white/[0.04] text-[#E4DFD5] border-white/12 hover:border-[#C9A96E]/50 hover:bg-white/[0.08]'
+                    ? 'btn-cta border-[#F6E4C1]/80'
+                    : 'bg-white/[0.05] text-[#F1ECE2] border-[#C9A96E]/40 hover:border-[#D5B883] hover:bg-[#C9A96E]/12 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-8px_rgba(201,169,110,0.55)]'
                 }`}
               >
                 <span
-                  className={`text-[11px] font-bold ${
-                    selected ? 'text-[#141816]/75' : 'text-[#C9A96E]'
+                  className={`grid place-items-center shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full font-display text-sm sm:text-base font-bold ${
+                    selected ? 'bg-[#141816] text-[#F2D9A2]' : 'bg-[#C9A96E]/15 text-[#E6C98F] ring-1 ring-[#C9A96E]/50 group-hover:bg-[#C9A96E]/30'
                   }`}
                 >
                   0{idx + 1}
                 </span>
-                <span>{isKz ? variant.tabKz : variant.tabRu}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13px] sm:text-[15px] font-semibold leading-tight">
+                    {isKz ? variant.tabKz : variant.tabRu}
+                  </span>
+                  {variant.model3d && (
+                    <span
+                      className={`mt-1 inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${
+                        selected ? 'bg-[#141816]/85 text-[#F2D9A2]' : 'bg-[#C9A96E]/20 text-[#E6C98F]'
+                      }`}
+                    >
+                      <Box className="w-3 h-3" />
+                      3D
+                    </span>
+                  )}
+                </span>
               </button>
             )
           })}
@@ -431,7 +446,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   target="_blank"
                   rel="noopener noreferrer"
                   data-track="whatsapp_floorplans"
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] font-semibold text-sm px-6 py-3.5 transition-colors"
+                  className="btn-wa w-full inline-flex items-center justify-center gap-2 rounded-full text-sm px-6 py-3.5"
                 >
                   <WhatsAppIcon className="w-[18px] h-[18px]" />
                   <span>{t.floorplans.ctaWhatsApp}</span>
@@ -442,9 +457,9 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                     type="button"
                     onClick={() => onBookViewingClick(`floorplan_${activePlan.id}`)}
                     data-track="floorplan_book_viewing"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:border-[#C9A96E]/60 hover:bg-white/5 text-[#F6F4EF] font-medium text-xs sm:text-sm px-4 py-3 transition-colors cursor-pointer"
+                    className="btn-cta inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm px-4 py-3 cursor-pointer"
                   >
-                    <Calendar className="w-4 h-4 text-[#D5B883]" />
+                    <Calendar className="w-4 h-4" />
                     <span>{t.floorplans.ctaViewing}</span>
                   </button>
 

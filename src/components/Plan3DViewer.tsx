@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CircleHelp, Hand, Layers, MousePointerClick, Rotate3d, ZoomIn } from 'lucide-react'
 import { PLAN_ROOMS, planHasMezzanine, type PlanId } from '../data/plans3d'
 import { mountPlan, type PlanSceneApi, type Level, type WallMode } from '../three/planScene'
 import { PLAN_GEOMETRY } from '../three/plans'
@@ -23,8 +24,16 @@ const PIN_RING: Record<RoomZone, string> = {
 }
 
 const L = {
-  ru: { all: 'Весь дом', f1: '1 этаж', f2: '2-й ярус', cut: 'Срез стен', full: 'Полные стены', top: 'Сверху', pins: 'Метки', hint: 'Вращайте мышью · клик по комнате — подробности', hintTouch: 'Ведите пальцем вбок — поворот, двумя пальцами — масштаб', webgl: 'Ваш браузер не поддерживает 3D. Посмотрите 2.5D-планировку.' },
-  kz: { all: 'Бүкіл үй', f1: '1 қабат', f2: '2-қабат', cut: 'Қабырға кесігі', full: 'Толық қабырға', top: 'Үстінен', pins: 'Белгілер', hint: 'Тінтуірмен айналдырыңыз · бөлмені басыңыз', hintTouch: 'Бұру үшін саусақты жанға жүргізіңіз, масштаб — екі саусақпен', webgl: 'Браузеріңіз 3D-ны қолдамайды. 2.5D жоспарын қараңыз.' },
+  ru: { all: 'Весь дом', f1: '1 этаж', f2: '2-й ярус', cut: 'Срез стен', full: 'Полные стены', top: 'Сверху', pins: 'Метки', hint: 'Вращайте мышью · клик по комнате — подробности', hintTouch: 'Ведите пальцем вбок — поворот, двумя пальцами — масштаб', webgl: 'Ваш браузер не поддерживает 3D. Посмотрите 2.5D-планировку.',
+    howTitle: 'Как смотреть 3D-модель', howAria: 'Как управлять 3D-моделью', ok: 'Понятно, смотреть',
+    tRotate: 'Ведите пальцем вбок — дом поворачивается', tZoom: 'Два пальца — приблизить, отдалить и сдвинуть', tTap: 'Нажмите на комнату или номер — покажем описание',
+    dRotate: 'Зажмите кнопку мыши и ведите — дом вращается', dZoom: 'Колёсико — приблизить, правая кнопка — сдвинуть', dTap: 'Клик по комнате или номеру — описание',
+    buttons: 'Кнопки сверху: этажи, срез стен и вид сверху' },
+  kz: { all: 'Бүкіл үй', f1: '1 қабат', f2: '2-қабат', cut: 'Қабырға кесігі', full: 'Толық қабырға', top: 'Үстінен', pins: 'Белгілер', hint: 'Тінтуірмен айналдырыңыз · бөлмені басыңыз', hintTouch: 'Бұру үшін саусақты жанға жүргізіңіз, масштаб — екі саусақпен', webgl: 'Браузеріңіз 3D-ны қолдамайды. 2.5D жоспарын қараңыз.',
+    howTitle: '3D-модельді қалай қарау керек', howAria: '3D-модельді басқару', ok: 'Түсінікті, қарау',
+    tRotate: 'Саусақты жанға жүргізіңіз — үй бұрылады', tZoom: 'Екі саусақ — үлкейту, кішірейту және жылжыту', tTap: 'Бөлмені немесе нөмірді басыңыз — сипаттамасы шығады',
+    dRotate: 'Тінтуірді басып тұрып жүргізіңіз — үй айналады', dZoom: 'Дөңгелекше — үлкейту, оң жақ батырма — жылжыту', dTap: 'Бөлмені немесе нөмірді басыңыз — сипаттамасы',
+    buttons: 'Жоғарыдағы батырмалар: қабаттар, қабырға кесігі және үстінен көрініс' },
 }
 
 export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large }: Plan3DViewerProps) {
@@ -40,6 +49,13 @@ export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large
   const [top, setTop] = useState(false)
   const [pins, setPins] = useState(true)
   const [failed, setFailed] = useState(false)
+  const [howTo, setHowTo] = useState(() => {
+    try { return sessionStorage.getItem('av3dHintSeen') !== '1' } catch { return true }
+  })
+  const closeHowTo = () => {
+    setHowTo(false)
+    try { sessionStorage.setItem('av3dHintSeen', '1') } catch { /* private mode */ }
+  }
   const tr = L[lang]
   const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
@@ -157,6 +173,11 @@ export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large
             {tr.pins}
           </button>
         </div>
+        <div className={group}>
+          <button type="button" aria-label={tr.howAria} title={tr.howAria} onClick={() => setHowTo(true)} data-track="house3d_help" className={`${pill(howTo)} inline-flex items-center justify-center !px-2`}>
+            <CircleHelp className="w-[18px] h-[18px]" />
+          </button>
+        </div>
       </div>
 
       {/* selected room card */}
@@ -176,6 +197,40 @@ export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large
       ) : (
         <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto rounded-full bg-[#111513]/80 backdrop-blur-md border border-white/12 px-3 py-1 text-[10px] text-center sm:text-left text-[#D8D4CC]">
           {coarse ? tr.hintTouch : tr.hint}
+        </div>
+      )}
+
+      {/* how-to overlay */}
+      {howTo && !failed && (
+        <div
+          className="absolute inset-0 z-20 grid place-items-center bg-[#0B0F0D]/70 backdrop-blur-[3px] p-4"
+          onClick={closeHowTo}
+          role="dialog"
+          aria-modal="false"
+          aria-label={tr.howTitle}
+        >
+          <div className="w-full max-w-[340px] rounded-2xl border border-[#C9A96E]/45 bg-[#121714]/95 px-5 pt-5 pb-4 shadow-2xl text-[#F1ECE2]" onClick={(e) => e.stopPropagation()}>
+            <div className="mx-auto mb-3 grid place-items-center w-16 h-16 rounded-full bg-[#C9A96E]/15 ring-1 ring-[#C9A96E]/50">
+              {coarse ? <Hand className="hint-swipe w-8 h-8 text-[#F2D9A2]" /> : <Rotate3d className="hint-swipe w-8 h-8 text-[#F2D9A2]" />}
+            </div>
+            <div className="font-display text-lg text-center leading-tight mb-3">{tr.howTitle}</div>
+            <ul className="space-y-2.5 text-[13px] leading-snug text-[#DCD7CC]">
+              {[
+                { Icon: Rotate3d, text: coarse ? tr.tRotate : tr.dRotate },
+                { Icon: ZoomIn, text: coarse ? tr.tZoom : tr.dZoom },
+                { Icon: MousePointerClick, text: coarse ? tr.tTap : tr.dTap },
+                { Icon: Layers, text: tr.buttons },
+              ].map(({ Icon, text }) => (
+                <li key={text} className="flex items-start gap-2.5">
+                  <Icon className="w-[18px] h-[18px] shrink-0 mt-px text-[#D5B883]" />
+                  <span>{text}</span>
+                </li>
+              ))}
+            </ul>
+            <button type="button" onClick={closeHowTo} data-track="house3d_help_ok" className="btn-cta mt-4 w-full rounded-full py-2.5 text-sm cursor-pointer">
+              {tr.ok}
+            </button>
+          </div>
         </div>
       )}
     </div>

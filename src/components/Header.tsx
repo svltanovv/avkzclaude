@@ -122,7 +122,7 @@ export function Header({ lang, onLangChange, t, onBookViewingClick }: HeaderProp
             type="button"
             onClick={() => onBookViewingClick('header_book_viewing')}
             data-track="header_book_viewing"
-            className="hidden sm:inline-flex items-center justify-center rounded-full bg-[#C9A96E] hover:bg-[#D5B883] text-[#141816] text-xs font-semibold px-4 py-2 transition-colors cursor-pointer whitespace-nowrap"
+            className="btn-cta hidden sm:inline-flex items-center justify-center rounded-full text-xs px-4 py-2 cursor-pointer whitespace-nowrap"
           >
             {t.nav.bookViewing}
           </button>
@@ -171,7 +171,7 @@ export function Header({ lang, onLangChange, t, onBookViewingClick }: HeaderProp
                 onBookViewingClick('mobile_menu_book_viewing')
               }}
               data-track="mobile_menu_book_viewing"
-              className="rounded-full bg-[#C9A96E] text-[#141816] py-2.5 text-sm font-semibold cursor-pointer"
+              className="btn-cta rounded-full py-2.5 text-sm cursor-pointer"
             >
               {t.nav.bookViewing}
             </button>

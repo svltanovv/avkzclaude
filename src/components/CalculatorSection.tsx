@@ -438,7 +438,7 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 type="button"
                 onClick={() => onRequestSchedule(summaryString)}
                 data-track="calc_request_schedule"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] font-semibold text-sm py-3.5 px-5 transition-colors cursor-pointer"
+                className="btn-cta w-full inline-flex items-center justify-center gap-2 rounded-full text-sm py-3.5 px-5 cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
                 <span>{t.calculator.ctaRequestSchedule}</span>
@@ -449,9 +449,9 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="whatsapp_calc_inquiry"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:bg-white/8 text-[#F6F4EF] font-medium text-sm py-3 px-5 transition-colors"
+                className="btn-wa w-full inline-flex items-center justify-center gap-2 rounded-full text-sm py-3 px-5"
               >
-                <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
+                <WhatsAppIcon className="w-[18px] h-[18px]" />
                 <span>{t.calculator.ctaWhatsAppCalc}</span>
               </a>
 

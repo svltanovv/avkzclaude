@@ -463,7 +463,7 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                   onClick={() => onSelectLotForViewing(selectedLot)}
                   data-track="lot_book_viewing"
                   data-lot-id={selectedLot.id}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] font-semibold text-sm py-3.5 px-5 transition-colors cursor-pointer"
+                  className="btn-cta flex-1 inline-flex items-center justify-center gap-2 rounded-full text-sm py-3.5 px-5 cursor-pointer"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>{t.masterplan.detail.ctaBookLot}</span>
@@ -480,7 +480,7 @@ export function MasterplanSection({ lang, t, onSelectLotForViewing }: Masterplan
                   rel="noopener noreferrer"
                   data-track="whatsapp_lot_inquiry"
                   data-lot-id={selectedLot.id}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:border-[#C9A96E]/60 hover:bg-white/5 text-[#F6F4EF] font-medium text-sm py-3 px-5 transition-colors"
+                  className="btn-wa flex-1 inline-flex items-center justify-center gap-2 rounded-full text-sm py-3 px-5"
                 >
                   <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
                   <span>{t.masterplan.detail.ctaWhatsAppLot}</span>

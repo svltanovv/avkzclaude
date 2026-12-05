@@ -244,9 +244,9 @@ export function LocationAndFormSection({
                   target="_blank"
                   rel="noopener noreferrer"
                   data-track="whatsapp_after_form_success"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#1B332A] text-[#F6F4EF] text-xs font-semibold px-5 py-2.5 mt-1"
+                  className="btn-wa btn-pulse inline-flex items-center gap-2 rounded-full text-xs px-5 py-2.5 mt-1"
                 >
-                  <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
+                  <WhatsAppIcon className="w-[18px] h-[18px]" />
                   <span>{t.location.whatsappFallback}</span>
                 </a>
               </div>
@@ -346,9 +346,9 @@ export function LocationAndFormSection({
                   disabled={status === 'submitting'}
                   data-track="form_viewing_submit"
                   data-lot-id={selectedLot?.id ?? ''}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#1B332A] hover:bg-[#26473B] disabled:opacity-60 text-[#F6F4EF] font-semibold text-sm py-3.5 px-6 transition-colors cursor-pointer"
+                  className="btn-cta btn-pulse w-full inline-flex items-center justify-center gap-2 rounded-full disabled:opacity-60 text-sm py-3.5 px-6 cursor-pointer"
                 >
-                  <Send className="w-4 h-4 text-[#D5B883]" />
+                  <Send className="w-4 h-4" />
                   <span>
                     {status === 'submitting' ? t.location.submittingBtn : t.location.submitBtn}
                   </span>

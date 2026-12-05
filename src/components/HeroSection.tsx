@@ -53,7 +53,7 @@ export function HeroSection({ t, onBookViewingClick }: HeroSectionProps) {
               <a
                 href="#masterplan"
                 data-track="hero_choose_cottage"
-                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] font-semibold text-sm px-7 py-3.5 transition-all shadow-lg shadow-black/25"
+                className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#D5B883]/80 bg-white/10 hover:bg-[#C9A96E]/25 backdrop-blur-sm text-[#F6F4EF] font-semibold text-sm px-7 py-3.5 transition-all hover:-translate-y-0.5"
               >
                 <span>{t.hero.ctaChoose}</span>
                 <ArrowDownRight className="w-4 h-4" />
@@ -63,9 +63,9 @@ export function HeroSection({ t, onBookViewingClick }: HeroSectionProps) {
                 type="button"
                 onClick={() => onBookViewingClick('hero_book_viewing')}
                 data-track="hero_book_viewing"
-                className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/8 hover:bg-white/15 backdrop-blur-sm text-[#F6F4EF] font-medium text-sm px-7 py-3.5 transition-all cursor-pointer"
+                className="btn-cta btn-pulse inline-flex items-center justify-center gap-2 rounded-full text-sm px-7 py-3.5 cursor-pointer"
               >
-                <Calendar className="w-4 h-4 text-[#D5B883]" />
+                <Calendar className="w-4 h-4" />
                 <span>{t.hero.ctaViewing}</span>
               </button>
             </div>

@@ -131,9 +131,9 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
                   type="button"
                   onClick={() => onBookViewingClick('video_tour_book_viewing')}
                   data-track="video_tour_book_viewing"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B332A] hover:bg-[#26473B] text-[#F6F4EF] text-sm font-semibold px-6 py-3.5 transition-colors cursor-pointer"
+                  className="btn-cta inline-flex items-center justify-center gap-2 rounded-full text-sm px-6 py-3.5 cursor-pointer"
                 >
-                  <Calendar className="w-4 h-4 text-[#D5B883]" />
+                  <Calendar className="w-4 h-4" />
                   <span>{t.infra.videoCtaViewing}</span>
                 </button>
 

@@ -15,13 +15,13 @@ export function FloatingWhatsApp({ lang, t }: FloatingWhatsAppProps) {
       rel="noopener noreferrer"
       data-track="whatsapp_floating"
       aria-label={t.floatingWa.aria}
-      className="fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full bg-[#1B332A] hover:bg-[#244639] text-[#F6F4EF] border border-[#C9A96E]/50 shadow-xl shadow-black/25 px-4 py-3 sm:px-5 sm:py-3.5 transition-all hover:-translate-y-0.5"
+      className="btn-wa btn-pulse fixed bottom-5 right-5 z-40 inline-flex items-center gap-2.5 rounded-full px-4 py-3 sm:px-5 sm:py-3.5"
     >
       <span className="relative flex h-2.5 w-2.5">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#6BD08B] opacity-75" />
         <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#46B86C]" />
       </span>
-      <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
+      <WhatsAppIcon className="w-[18px] h-[18px]" />
       <span className="text-xs sm:text-sm font-semibold tracking-wide">
         {t.floatingWa.label}
       </span>

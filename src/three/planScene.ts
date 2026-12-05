@@ -103,9 +103,31 @@ export function mountPlan(container: HTMLElement, geo: PlanGeometry, rooms: Room
   ctr.maxPolarAngle = Math.PI * 0.47
   ctr.minDistance = 6
   ctr.maxDistance = 45
-  // phones: a vertical swipe keeps scrolling the page, a sideways swipe turns the house, two fingers zoom
+  // phones: while the model is idle a vertical swipe scrolls the page and a sideways swipe turns the house.
+  // Once the user is turning it, every touch on the model belongs to the model until it has settled,
+  // so a second finger or a re-grab while it is still spinning never scrolls the page.
   const coarse = window.matchMedia('(pointer: coarse)').matches
+  const HOLD_MS = 1400
+  let grabbed = false
+  let dragging = false
+  let lastMove = 0
+  const setGrab = (on: boolean) => {
+    if (grabbed === on) return
+    grabbed = on
+    renderer.domElement.style.touchAction = on ? 'none' : 'pan-y'
+  }
   if (coarse) renderer.domElement.style.touchAction = 'pan-y'
+  // grab only once the finger has really turned the model: a vertical swipe that the browser
+  // takes for page scroll never produces a 'change', so it keeps scrolling
+  ctr.addEventListener('start', () => { dragging = true })
+  ctr.addEventListener('end', () => { dragging = false; if (grabbed) lastMove = performance.now() })
+  ctr.addEventListener('change', () => {
+    if (dragging && coarse) setGrab(true)
+    if (dragging || grabbed) lastMove = performance.now()
+  })
+  // iOS Safari reads touch-action only when a touch begins, so also stop the scroll directly
+  const onTouchMove = (e: TouchEvent) => { if (grabbed || e.touches.length > 1) e.preventDefault() }
+  if (coarse) renderer.domElement.addEventListener('touchmove', onTouchMove, { passive: false })
 
   scene.add(new THREE.HemisphereLight(0xfff6ea, 0x3a3f46, 2.2))
   const sun = new THREE.DirectionalLight(0xfff0dc, 3.2)
@@ -364,6 +386,7 @@ export function mountPlan(container: HTMLElement, geo: PlanGeometry, rooms: Room
     if (goal) { ctr.target.lerp(goal, k); if (ctr.target.distanceTo(goal) < 0.01) goal = null }
     if (camGoal) { cam.position.lerp(camGoal, k); if (cam.position.distanceTo(camGoal) < 0.02) camGoal = null }
     ctr.update()
+    if (grabbed && !dragging && performance.now() - lastMove > HOLD_MS) setGrab(false)
     renderer.render(scene, cam)
     if (frameCb) {
       const w = container.clientWidth
@@ -401,6 +424,7 @@ export function mountPlan(container: HTMLElement, geo: PlanGeometry, rooms: Room
       ro.disconnect()
       renderer.domElement.removeEventListener('pointerdown', onDown)
       renderer.domElement.removeEventListener('pointerup', onUp)
+      renderer.domElement.removeEventListener('touchmove', onTouchMove)
       ctr.dispose()
       scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose())
       disposables.forEach((d) => d.dispose())

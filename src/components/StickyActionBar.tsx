@@ -58,9 +58,9 @@ export function StickyActionBar({ lang, t, onRequestClick }: StickyActionBarProp
             rel="noopener noreferrer"
             data-track="whatsapp_sticky_bar"
             aria-label={t.stickyBar.whatsappAria}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#1B332A] hover:bg-[#26473B] border border-[#C9A96E]/35 text-[#F6F4EF] text-xs sm:text-sm font-medium px-3.5 sm:px-4 py-2.5 transition-colors whitespace-nowrap shrink-0"
+            className="btn-wa inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm px-3.5 sm:px-4 py-2.5 whitespace-nowrap shrink-0"
           >
-            <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366] shrink-0" />
+            <WhatsAppIcon className="w-[18px] h-[18px] shrink-0" />
             <span className="hidden sm:inline">{t.stickyBar.whatsapp}</span>
           </a>
 
@@ -69,7 +69,7 @@ export function StickyActionBar({ lang, t, onRequestClick }: StickyActionBarProp
             type="button"
             onClick={() => onRequestClick('sticky_bar_request')}
             data-track="sticky_bar_request"
-            className="flex-[1.35] md:flex-none inline-flex items-center justify-center gap-2 rounded-full bg-[#C9A96E] hover:bg-[#D8BB84] text-[#141816] text-xs sm:text-sm font-semibold px-4 sm:px-6 py-2.5 transition-colors cursor-pointer whitespace-nowrap shadow-md shadow-black/20"
+            className="btn-cta flex-[1.35] md:flex-none inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm px-4 sm:px-6 py-2.5 cursor-pointer whitespace-nowrap"
           >
             <CalendarCheck className="w-4 h-4 shrink-0" />
             <span>{t.stickyBar.request}</span>
