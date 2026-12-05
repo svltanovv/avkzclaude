@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Calendar, Check, FileDown, Layers } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Calendar, Check, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
@@ -11,48 +11,20 @@ interface FloorplansSectionProps {
   onBookViewingClick: (context: string) => void
 }
 
-const ZONE_COLORS: Record<RoomZone, { fill: string; activeFill: string; stroke: string; dot: string }> = {
-  living: {
-    fill: 'rgba(201, 169, 110, 0.14)',
-    activeFill: 'rgba(201, 169, 110, 0.34)',
-    stroke: '#C9A96E',
-    dot: 'bg-[#C9A96E]',
-  },
-  bedroom: {
-    fill: 'rgba(42, 77, 62, 0.42)',
-    activeFill: 'rgba(54, 108, 84, 0.72)',
-    stroke: '#6FA38B',
-    dot: 'bg-[#5A9278]',
-  },
-  wet: {
-    fill: 'rgba(41, 108, 122, 0.30)',
-    activeFill: 'rgba(52, 138, 156, 0.56)',
-    stroke: '#6AC1D4',
-    dot: 'bg-[#5BB3C7]',
-  },
-  utility: {
-    fill: 'rgba(255, 255, 255, 0.05)',
-    activeFill: 'rgba(255, 255, 255, 0.16)',
-    stroke: '#8B8E8A',
-    dot: 'bg-[#8B8E8A]',
-  },
-  terrace: {
-    fill: 'rgba(184, 149, 90, 0.07)',
-    activeFill: 'rgba(184, 149, 90, 0.22)',
-    stroke: '#B8955A',
-    dot: 'bg-[#B8955A]',
-  },
-  mezzanine: {
-    fill: 'rgba(213, 184, 131, 0.24)',
-    activeFill: 'rgba(213, 184, 131, 0.46)',
-    stroke: '#E6D1A7',
-    dot: 'bg-[#E6D1A7]',
-  },
+const ZONE_RING: Record<RoomZone, { ring: string; dot: string }> = {
+  living: { ring: 'border-[#C9A96E]/80 text-[#F3DFB8]', dot: 'bg-[#C9A96E]' },
+  bedroom: { ring: 'border-[#6FA38B]/85 text-[#CFE9DC]', dot: 'bg-[#5A9278]' },
+  wet: { ring: 'border-[#6AC1D4]/85 text-[#D2F0F7]', dot: 'bg-[#5BB3C7]' },
+  utility: { ring: 'border-white/45 text-[#E5E3DD]', dot: 'bg-[#9A9C96]' },
+  terrace: { ring: 'border-[#D5B883]/85 text-[#F6E4C1]', dot: 'bg-[#B8955A]' },
+  mezzanine: { ring: 'border-[#F0D39A] text-[#FFF1D6]', dot: 'bg-[#E6D1A7]' },
 }
 
 export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSectionProps) {
   const [activeId, setActiveId] = useState<string>(FLOORPLAN_VARIANTS[0].id)
-  const [hoveredRoomId, setHoveredRoomId] = useState<string | null>(null)
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(null)
+  const [showPins, setShowPins] = useState<boolean>(true)
+  const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false)
 
   const activePlan =
     FLOORPLAN_VARIANTS.find((plan) => plan.id === activeId) ?? FLOORPLAN_VARIANTS[0]
@@ -62,10 +34,102 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   const planBadge = isKz ? activePlan.badgeKz : activePlan.badgeRu
   const planSummary = isKz ? activePlan.summaryKz : activePlan.summaryRu
   const planHighlights = isKz ? activePlan.highlightsKz : activePlan.highlightsRu
+  const terraceLabel = isKz ? activePlan.terraceLabelKz : activePlan.terraceLabelRu
+
+  useEffect(() => {
+    if (!isLightboxOpen) return
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsLightboxOpen(false)
+    }
+    window.addEventListener('keydown', handleKey)
+    return () => window.removeEventListener('keydown', handleKey)
+  }, [isLightboxOpen])
 
   const waText = isKz
     ? `Сәлеметсіз бе! Apple Village коттедж қалашығындағы «${activePlan.tabKz}» (${activePlan.totalAreaLabel}) жоспарлау нұсқасы қызықтырады. Толығырақ сызбаларды жібере аласыз ба?`
     : `Здравствуйте! Понравился вариант планировки «${activePlan.tabRu}» (${activePlan.totalAreaLabel}) в КГ Apple Village. Подскажите подробнее и отправьте чертежи.`
+
+  const renderPlanStage = (large: boolean) => (
+    <div className="relative rounded-2xl overflow-hidden border border-[#C9A96E]/25 bg-[#111513] shadow-2xl">
+      <img
+        src={activePlan.image}
+        alt={planTitle}
+        loading="lazy"
+        onClick={() => {
+          if (!large) setIsLightboxOpen(true)
+        }}
+        className={`w-full h-auto block select-none transition-transform duration-500 ${
+          large ? '' : 'cursor-zoom-in'
+        }`}
+      />
+
+      {/* Interactive numbered room pins */}
+      {showPins &&
+        activePlan.rooms.map((room) => {
+          const isSelected = activeRoomId === room.id
+          const zoneStyle = ZONE_RING[room.zone]
+          const roomName = isKz ? room.nameKz : room.nameRu
+
+          // Keep floating tooltip inside viewport edges
+          const tooltipVertical = room.py < 22 ? 'top-full mt-2' : 'bottom-full mb-2'
+          const tooltipHorizontal =
+            room.px < 20
+              ? 'left-0'
+              : room.px > 80
+                ? 'right-0'
+                : 'left-1/2 -translate-x-1/2'
+
+          return (
+            <div
+              key={room.id}
+              style={{ left: `${room.px}%`, top: `${room.py}%` }}
+              className={`absolute -translate-x-1/2 -translate-y-1/2 ${
+                isSelected ? 'z-30' : 'z-10 hover:z-20'
+              }`}
+            >
+              <button
+                type="button"
+                onMouseEnter={() => setActiveRoomId(room.id)}
+                onMouseLeave={() => setActiveRoomId(null)}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  setActiveRoomId((prev) => (prev === room.id ? null : room.id))
+                }}
+                aria-label={`${room.num}. ${roomName} (${room.area})`}
+                className={`relative flex items-center justify-center rounded-full border backdrop-blur-md font-bold transition-all duration-200 cursor-pointer ${
+                  large ? 'w-7 h-7 sm:w-8 sm:h-8 text-xs' : 'w-5 h-5 sm:w-6 sm:h-6 text-[10px] sm:text-[11px]'
+                } ${
+                  isSelected
+                    ? 'bg-[#C9A96E] border-[#F6E4C1] text-[#111513] scale-125 shadow-[0_0_20px_rgba(201,169,110,0.75)]'
+                    : `bg-[#111513]/80 ${zoneStyle.ring} hover:scale-110 hover:bg-[#1B221E]`
+                }`}
+              >
+                {room.num}
+              </button>
+
+              {isSelected && (
+                <div
+                  className={`pointer-events-none absolute ${tooltipVertical} ${tooltipHorizontal} whitespace-nowrap rounded-xl border border-[#C9A96E]/55 bg-[#111513]/95 backdrop-blur-md px-3 py-1.5 shadow-xl`}
+                >
+                  <div className="text-[11px] sm:text-xs font-semibold text-[#F6F4EF] leading-tight">
+                    {roomName}
+                  </div>
+                  <div className="text-[10px] sm:text-[11px] font-semibold text-[#D5B883] leading-tight mt-0.5">
+                    {room.area}
+                  </div>
+                </div>
+              )}
+            </div>
+          )
+        })}
+
+      {/* Subtle bottom-left 2.5D pill */}
+      <div className="pointer-events-none absolute bottom-3 left-3 hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#111513]/80 backdrop-blur-md border border-white/12 px-3 py-1 text-[10px] tracking-[0.12em] uppercase text-[#D8D4CC]">
+        <span className="w-1.5 h-1.5 rounded-full bg-[#C9A96E]" />
+        <span>2.5D Cutaway · Apple Village</span>
+      </div>
+    </div>
+  )
 
   return (
     <section id="floorplans" className="py-16 sm:py-24 bg-[#141816] text-[#F6F4EF]">
@@ -99,7 +163,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 type="button"
                 onClick={() => {
                   setActiveId(variant.id)
-                  setHoveredRoomId(null)
+                  setActiveRoomId(null)
                 }}
                 data-track={`floorplan_tab_${variant.id}`}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
@@ -121,129 +185,75 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
           })}
         </div>
 
-        {/* Main Interactive Blueprint + Room Explication Card */}
-        <div className="relative rounded-3xl border border-white/12 bg-gradient-to-br from-[#1A211D] via-[#151A17] to-[#111513] p-5 sm:p-8 lg:p-10 overflow-hidden">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.055]"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, #C9A96E 1px, transparent 1px), linear-gradient(to bottom, #C9A96E 1px, transparent 1px)',
-              backgroundSize: '32px 32px',
-            }}
-          />
-
-          <div className="relative z-10 grid lg:grid-cols-12 gap-8 items-start">
-            {/* Left: Interactive Architectural Vector Blueprint */}
+        {/* Main Interactive 2.5D Render + Room Explication Card */}
+        <div className="relative rounded-3xl border border-white/12 bg-gradient-to-br from-[#1A211D] via-[#141917] to-[#101412] p-4 sm:p-7 lg:p-9 overflow-hidden">
+          <div className="relative z-10 grid lg:grid-cols-12 gap-7 lg:gap-8 items-start">
+            {/* Left: Photorealistic 2.5D Cutaway Floorplan */}
             <div className="lg:col-span-7 space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#D5B883]">
                   {planBadge}
                 </span>
-                <span className="text-[11px] text-[#A8A69F]">
-                  {t.floorplans.blueprintHint}
-                </span>
+
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowPins((prev) => !prev)}
+                    data-track="floorplan_toggle_pins"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] hover:bg-white/[0.09] px-3 py-1.5 text-[11px] font-medium text-[#E4DFD5] transition-colors cursor-pointer"
+                  >
+                    {showPins ? (
+                      <>
+                        <EyeOff className="w-3.5 h-3.5 text-[#D5B883]" />
+                        <span>{t.floorplans.hidePins}</span>
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="w-3.5 h-3.5 text-[#D5B883]" />
+                        <span>{t.floorplans.showPins}</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsLightboxOpen(true)}
+                    data-track="floorplan_zoom_25d"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#C9A96E]/35 bg-[#C9A96E]/10 hover:bg-[#C9A96E]/20 px-3 py-1.5 text-[11px] font-medium text-[#E6D1A7] transition-colors cursor-pointer"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>{t.floorplans.zoomBtn}</span>
+                  </button>
+                </div>
               </div>
 
-              <div className="rounded-2xl border border-[#C9A96E]/25 bg-[#0F1311]/90 p-3 sm:p-5 overflow-x-auto">
-                <svg
-                  viewBox="0 0 640 412"
-                  className="w-full h-auto min-w-[460px] select-none"
-                  role="img"
-                  aria-label={planTitle}
-                >
-                  {/* Exterior Architectural Outline */}
-                  <rect
-                    x="18"
-                    y="14"
-                    width="604"
-                    height="384"
-                    rx="4"
-                    fill="none"
-                    stroke="#C9A96E"
-                    strokeOpacity="0.2"
-                    strokeWidth="1"
-                  />
+              {renderPlanStage(false)}
 
-                  {activePlan.rooms.map((room) => {
-                    const isHovered = hoveredRoomId === room.id
-                    const colors = ZONE_COLORS[room.zone]
-                    const label = isKz ? room.nameKz : room.nameRu
-                    const cx = room.x + room.w / 2
-                    const cy = room.y + room.h / 2
-                    const isNarrow = room.w < 78
-
-                    return (
-                      <g
-                        key={room.id}
-                        onMouseEnter={() => setHoveredRoomId(room.id)}
-                        onMouseLeave={() => setHoveredRoomId(null)}
-                        onClick={() =>
-                          setHoveredRoomId((prev) => (prev === room.id ? null : room.id))
-                        }
-                        className="cursor-pointer transition-all"
-                      >
-                        <rect
-                          x={room.x}
-                          y={room.y}
-                          width={room.w}
-                          height={room.h}
-                          fill={isHovered ? colors.activeFill : colors.fill}
-                          stroke={colors.stroke}
-                          strokeWidth={isHovered ? 2 : 1.1}
-                          strokeOpacity={isHovered ? 1 : 0.65}
-                          strokeDasharray={room.dashed ? '5 4' : undefined}
-                        />
-                        <text
-                          x={cx}
-                          y={cy - 4}
-                          textAnchor="middle"
-                          fill="#F6F4EF"
-                          fontSize={isNarrow ? '8.5' : '10.5'}
-                          fontWeight="600"
-                          fontFamily="Manrope, sans-serif"
-                        >
-                          {label}
-                        </text>
-                        <text
-                          x={cx}
-                          y={cy + 11}
-                          textAnchor="middle"
-                          fill="#D5B883"
-                          fontSize={isNarrow ? '8.5' : '10'}
-                          fontWeight="500"
-                          fontFamily="Manrope, sans-serif"
-                        >
-                          {room.area}
-                        </text>
-                      </g>
-                    )
-                  })}
-                </svg>
-              </div>
-
-              {/* Legend */}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px] text-[#B7B5AE]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#C9A96E]" />
-                  {t.floorplans.legendLiving}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#5A9278]" />
-                  {t.floorplans.legendBedroom}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs bg-[#5BB3C7]" />
-                  {t.floorplans.legendWet}
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-xs border border-dashed border-[#B8955A]" />
-                  {t.floorplans.legendTerrace}
-                </span>
+              {/* Legend + Hint */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#B7B5AE]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#C9A96E]" />
+                    {t.floorplans.legendLiving}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5A9278]" />
+                    {t.floorplans.legendBedroom}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#5BB3C7]" />
+                    {t.floorplans.legendWet}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#E6D1A7]" />
+                    {t.floorplans.legendTerrace}
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#8E918B]">{t.floorplans.blueprintHint}</span>
               </div>
             </div>
 
-            {/* Right: Plan Details, Room Explication & Actions */}
+            {/* Right: Plan Details, Interactive Room Explication & Actions */}
             <div className="lg:col-span-5 space-y-5">
               <div className="space-y-2.5">
                 <h3 className="font-display text-2xl sm:text-[28px] text-[#F6F4EF] leading-snug">
@@ -260,14 +270,16 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   <div className="font-display text-base sm:text-lg text-[#D5B883]">
                     {activePlan.totalAreaLabel}
                   </div>
-                  <div className="text-[10px] text-[#B7B5AE] mt-0.5">+32 м² терраса</div>
+                  <div className="text-[10px] text-[#B7B5AE] mt-0.5 leading-tight">
+                    {terraceLabel}
+                  </div>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 flex items-center">
                   <div className="text-xs sm:text-[13px] font-semibold text-[#F6F4EF] leading-snug">
                     {isKz ? activePlan.bedroomsKz : activePlan.bedroomsRu}
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
+                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 flex items-center">
                   <div className="text-xs sm:text-[13px] font-semibold text-[#F6F4EF] leading-snug">
                     {isKz ? activePlan.bathroomsKz : activePlan.bathroomsRu}
                   </div>
@@ -289,24 +301,38 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 <div className="text-[11px] uppercase tracking-[0.16em] text-[#C9A96E] font-semibold">
                   {t.floorplans.explicationTitle}
                 </div>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   {activePlan.rooms.map((room) => {
-                    const active = hoveredRoomId === room.id
+                    const active = activeRoomId === room.id
                     return (
                       <button
                         key={room.id}
                         type="button"
-                        onMouseEnter={() => setHoveredRoomId(room.id)}
-                        onMouseLeave={() => setHoveredRoomId(null)}
-                        onClick={() =>
-                          setHoveredRoomId((prev) => (prev === room.id ? null : room.id))
-                        }
-                        className={`flex items-center justify-between gap-2 rounded-md px-1.5 py-1 text-left transition-colors cursor-pointer ${
-                          active ? 'bg-[#C9A96E]/20 text-white' : 'text-[#D4D0C8]/85 hover:bg-white/5'
+                        onMouseEnter={() => {
+                          setShowPins(true)
+                          setActiveRoomId(room.id)
+                        }}
+                        onMouseLeave={() => setActiveRoomId(null)}
+                        onClick={() => {
+                          setShowPins(true)
+                          setActiveRoomId((prev) => (prev === room.id ? null : room.id))
+                        }}
+                        className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#C9A96E]/22 text-white ring-1 ring-[#C9A96E]/45'
+                            : 'text-[#D4D0C8]/85 hover:bg-white/6'
                         }`}
                       >
-                        <span className="inline-flex items-center gap-1.5 truncate">
-                          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${ZONE_COLORS[room.zone].dot}`} />
+                        <span className="inline-flex items-center gap-1.5 min-w-0">
+                          <span
+                            className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold shrink-0 ${
+                              active
+                                ? 'bg-[#C9A96E] text-[#111513]'
+                                : 'bg-white/10 text-[#D5B883]'
+                            }`}
+                          >
+                            {room.num}
+                          </span>
                           <span className="truncate">{isKz ? room.nameKz : room.nameRu}</span>
                         </span>
                         <span className="font-semibold text-[#D5B883] shrink-0">{room.area}</span>
@@ -357,6 +383,54 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
           </div>
         </div>
       </div>
+
+      {/* Fullscreen 2.5D Lightbox Modal */}
+      {isLightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={planTitle}
+          onClick={() => setIsLightboxOpen(false)}
+          className="fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-5xl space-y-3"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[11px] uppercase tracking-[0.16em] text-[#C9A96E] font-semibold">
+                  {planBadge}
+                </div>
+                <div className="font-display text-lg sm:text-2xl text-[#F6F4EF]">
+                  {planTitle}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowPins((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/8 hover:bg-white/15 px-3.5 py-2 text-xs text-[#F6F4EF] transition-colors cursor-pointer"
+                >
+                  {showPins ? <EyeOff className="w-4 h-4 text-[#D5B883]" /> : <Eye className="w-4 h-4 text-[#D5B883]" />}
+                  <span className="hidden sm:inline">
+                    {showPins ? t.floorplans.hidePins : t.floorplans.showPins}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsLightboxOpen(false)}
+                  aria-label="Close"
+                  className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20 bg-white/8 hover:bg-white/15 text-[#F6F4EF] transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+            {renderPlanStage(true)}
+          </div>
+        </div>
+      )}
     </section>
   )
 }
