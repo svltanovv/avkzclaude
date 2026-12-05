@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
-import { Calendar, Check, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { Box, Calendar, Check, Eye, EyeOff, FileDown, Image as ImageIcon, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import { WhatsAppIcon } from './WhatsAppIcon'
+import { HOUSE11_ROOMS } from '../data/house11Rooms'
+
+const House3DViewer = lazy(() => import('./House3DViewer'))
 
 interface FloorplansSectionProps {
   lang: Lang
@@ -25,11 +28,15 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null)
   const [showPins, setShowPins] = useState<boolean>(true)
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false)
+  const [view, setView] = useState<'2d' | '3d'>('2d')
+  const [room3d, setRoom3d] = useState<string | null>(null)
 
   const activePlan =
     FLOORPLAN_VARIANTS.find((plan) => plan.id === activeId) ?? FLOORPLAN_VARIANTS[0]
 
   const isKz = lang === 'kz'
+  const has3d = Boolean(activePlan.model3d)
+  const show3d = has3d && view === '3d'
   const planTitle = isKz ? activePlan.titleKz : activePlan.titleRu
   const planBadge = isKz ? activePlan.badgeKz : activePlan.badgeRu
   const planSummary = isKz ? activePlan.summaryKz : activePlan.summaryRu
@@ -161,6 +168,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 onClick={() => {
                   setActiveId(variant.id)
                   setActiveRoomId(null)
+                  setRoom3d(null)
                 }}
                 data-track={`floorplan_tab_${variant.id}`}
                 className={`inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium border transition-all cursor-pointer ${
@@ -193,6 +201,26 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 </span>
 
                 <div className="flex items-center gap-2">
+                  {has3d && (
+                    <div className="flex rounded-full border border-[#C9A96E]/40 bg-white/[0.04] p-0.5" role="group" aria-label="2.5D / 3D">
+                      {(['2d', '3d'] as const).map((v) => (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={view === v}
+                          onClick={() => setView(v)}
+                          data-track={`floorplan_view_${v}`}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
+                            view === v ? 'bg-[#C9A96E] text-[#141816]' : 'text-[#E6D1A7] hover:bg-white/[0.08]'
+                          }`}
+                        >
+                          {v === '2d' ? <ImageIcon className="w-3.5 h-3.5" /> : <Box className="w-3.5 h-3.5" />}
+                          <span>{v === '2d' ? '2.5D' : t.floorplans.model3d}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {!show3d && (<>
                   <button
                     type="button"
                     onClick={() => setShowPins((prev) => !prev)}
@@ -221,10 +249,28 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                     <Maximize2 className="w-3.5 h-3.5" />
                     <span>{t.floorplans.zoomBtn}</span>
                   </button>
+                  </>)}
                 </div>
               </div>
 
-              {renderPlanStage(false)}
+              {show3d ? (
+                <Suspense
+                  fallback={
+                    <div className="h-[62vh] min-h-[380px] max-h-[620px] rounded-2xl border border-[#C9A96E]/25 bg-[#111513] grid place-items-center text-sm text-[#B7B5AE]">
+                      {t.floorplans.model3dLoading}
+                    </div>
+                  }
+                >
+                  <House3DViewer lang={lang} selectedId={room3d} onSelect={setRoom3d} />
+                </Suspense>
+              ) : (
+                renderPlanStage(false)
+              )}
+              {has3d && (
+                <p className="text-[11px] text-[#8E918B]">
+                  {show3d ? t.floorplans.model3dNote : t.floorplans.model3dPromo}
+                </p>
+              )}
 
               {/* Legend + Hint */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
@@ -298,6 +344,32 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 <div className="text-[11px] uppercase tracking-[0.16em] text-[#C9A96E] font-semibold">
                   {t.floorplans.explicationTitle}
                 </div>
+                {show3d ? (
+                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
+                  {HOUSE11_ROOMS.map((room) => {
+                    const active = room3d === room.id
+                    return (
+                      <button
+                        key={room.id}
+                        type="button"
+                        onClick={() => setRoom3d((prev) => (prev === room.id ? null : room.id))}
+                        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer min-w-0 ${
+                          active ? 'bg-[#C9A96E]/22 text-white ring-1 ring-[#C9A96E]/45' : 'text-[#D4D0C8]/85 hover:bg-white/6'
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full text-[9px] font-bold shrink-0 ${
+                            active ? 'bg-[#C9A96E] text-[#111513]' : 'bg-white/10 text-[#D5B883]'
+                          }`}
+                        >
+                          {room.id}
+                        </span>
+                        <span className="truncate">{isKz ? room.nameKz : room.nameRu}</span>
+                      </button>
+                    )
+                  })}
+                </div>
+                ) : (
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
                   {activePlan.rooms.map((room) => {
                     const active = activeRoomId === room.id
@@ -336,6 +408,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                     )
                   })}
                 </div>
+                )}
               </div>
 
               {/* Actions */}

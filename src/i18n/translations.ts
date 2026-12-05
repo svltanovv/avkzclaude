@@ -131,6 +131,10 @@ export interface Translations {
     legendWet: string
     legendTerrace: string
     explicationTitle: string
+    model3d: string
+    model3dLoading: string
+    model3dNote: string
+    model3dPromo: string
     ctaWhatsApp: string
     ctaViewing: string
     ctaBooklet: string
@@ -487,6 +491,10 @@ export const translations: Record<Lang, Translations> = {
       legendWet: 'Санузлы / хамам',
       legendTerrace: 'Терраса / 2-й этаж',
       explicationTitle: 'Экспликация помещений',
+      model3d: '3D-модель',
+      model3dLoading: 'Загружаем 3D-модель…',
+      model3dNote: '3D-модель дома №11 построена по рабочим чертежам 11 BURO. Мебель показана условно.',
+      model3dPromo: 'Эту планировку можно покрутить в 3D — нажмите «3D-модель».',
       ctaWhatsApp: 'Обсудить эту планировку в WhatsApp',
       ctaViewing: 'Записаться на просмотр',
       ctaBooklet: 'Скачать презентацию (PDF)',
@@ -849,6 +857,10 @@ export const translations: Record<Lang, Translations> = {
       legendWet: 'Санузелдер / хамам',
       legendTerrace: 'Терраса / 2-қабат',
       explicationTitle: 'Бөлмелер экспликациясы',
+      model3d: '3D-модель',
+      model3dLoading: '3D-модель жүктелуде…',
+      model3dNote: '№11 үйдің 3D-моделі 11 BURO жұмыс сызбалары бойынша жасалған. Жиһаз шартты түрде көрсетілген.',
+      model3dPromo: 'Бұл жоспарды 3D-де айналдырып көруге болады — «3D-модель» батырмасын басыңыз.',
       ctaWhatsApp: 'Осы жоспарлауды WhatsApp-та талқылау',
       ctaViewing: 'Көруге жазылу',
       ctaBooklet: 'Таныстырылымды жүктеу (PDF)',

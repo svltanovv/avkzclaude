@@ -36,6 +36,8 @@ export interface FloorplanVariant {
   highlightsRu: string[]
   highlightsKz: string[]
   rooms: FloorplanRoom[]
+  /** Interactive 3D model built from the working drawings */
+  model3d?: 'house11'
 }
 
 export const FLOORPLAN_VARIANTS: FloorplanVariant[] = [
@@ -82,6 +84,7 @@ export const FLOORPLAN_VARIANTS: FloorplanVariant[] = [
   },
   {
     id: 'second-floor-3bed',
+    model3d: 'house11',
     image: planSecondFloorImg,
     tabRu: 'Со 2-м этажом · 3 спальни',
     tabKz: '2-қабатпен · 3 жатын бөлме',
