@@ -1,3 +1,4 @@
+import type React from 'react'
 import {
   BatteryCharging,
   Calendar,
@@ -16,6 +17,11 @@ import banyaSaunaImg from '../assets/photos/banya-sauna.jpg'
 import parkAlleyImg from '../assets/photos/park-alley.jpg'
 import playgroundImg from '../assets/photos/playground.jpg'
 import entranceSignImg from '../assets/photos/entrance-sign.jpg'
+import waterImg from '../assets/utilities/water.webp'
+import gasBoilerImg from '../assets/utilities/gas-boiler.webp'
+import evChargerImg from '../assets/utilities/ev-charger.webp'
+import routerImg from '../assets/utilities/router.webp'
+import houseKeysImg from '../assets/utilities/house-keys.webp'
 
 interface InfrastructureSectionProps {
   t: Translations
@@ -31,14 +37,8 @@ const IMAGE_MAP = {
 } as const
 
 const UTILITY_ICONS = [Droplets, Flame, BatteryCharging, Wifi, Landmark] as const
-// HD stock photos (Unsplash / Pexels licences: free use, hotlinking allowed), same order as t.infra.utilities
-const UTILITY_PHOTOS = [
-  'https://images.unsplash.com/photo-1519455953755-af066f52f1a6?auto=format&fit=crop&w=1100&q=80', // water splash
-  'https://images.pexels.com/photos/7859953/pexels-photo-7859953.jpeg?auto=compress&cs=tinysrgb&w=1100', // gas boiler service
-  'https://images.unsplash.com/photo-1615829386703-e2bb66a7cb7d?auto=format&fit=crop&w=900&q=80', // EV charging
-  'https://images.unsplash.com/photo-1594915440248-1e419eba6611?auto=format&fit=crop&w=900&q=80', // fibre optics
-  'https://images.unsplash.com/photo-1741156386380-0236c72eb6f9?auto=format&fit=crop&w=900&q=80', // keys to your own house
-] as const
+// cut-out objects on transparent backgrounds, same order as t.infra.utilities
+const UTILITY_PHOTOS = [waterImg, gasBoilerImg, evChargerImg, routerImg, houseKeysImg] as const
 const YOUTUBE_SHORT_ID = 'uDSuVZ2VXbY'
 
 const scrollToVideo = () => {
@@ -202,24 +202,31 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
                 <article
                   key={item.title}
                   data-reveal
-                  className={`group relative overflow-hidden rounded-2xl border border-white/12 bg-[#0F1A15] ${
-                    big ? 'lg:col-span-3 min-h-[300px] sm:min-h-[340px]' : 'lg:col-span-2 min-h-[280px] sm:min-h-[310px]'
+                  style={{ '--from': idx % 2 ? '1' : '-1' } as React.CSSProperties}
+                  className={`group relative overflow-hidden rounded-2xl border border-white/12 bg-[radial-gradient(120%_90%_at_50%_30%,#2A5243_0%,#173328_55%,#0E2019_100%)] ${
+                    big ? 'lg:col-span-3' : 'lg:col-span-2'
                   } ${idx === 4 ? 'sm:col-span-2 lg:col-span-2' : ''}`}
                 >
-                  <img
-                    src={UTILITY_PHOTOS[idx]}
-                    alt={item.title}
-                    loading="lazy"
-                    decoding="async"
-                    className="reveal-img absolute inset-0 w-full h-full object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#08110D] via-[#08110D]/70 to-[#08110D]/5" />
-                  <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-6">
+                  <div className="relative z-10 h-full flex flex-col p-5 sm:p-6">
                     <span className="self-start inline-flex items-center gap-2 rounded-full bg-[#0B1410]/75 backdrop-blur-md border border-[#C9A96E]/45 px-3 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#F2D9A2]">
                       <Icon className="w-4 h-4" />
                       {item.kicker}
                     </span>
-                    <div className="space-y-2">
+                    {/* the object floats in on a soft spotlight */}
+                    <div className={`relative my-3 sm:my-4 ${big ? 'h-44 sm:h-56' : 'h-40 sm:h-48'}`}>
+                      <div className="absolute inset-x-[12%] inset-y-[6%] rounded-full bg-[radial-gradient(closest-side,rgba(242,217,162,0.34),rgba(242,217,162,0)_100%)]" />
+                      <div className="reveal-float absolute inset-0">
+                        <img
+                          src={UTILITY_PHOTOS[idx]}
+                          alt={item.title}
+                          loading="lazy"
+                          decoding="async"
+                          draggable={false}
+                          className="float-bob h-full w-full object-contain drop-shadow-[0_18px_26px_rgba(0,0,0,0.5)]"
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-auto space-y-2">
                       <h4 className={`font-extrabold leading-[1.05] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] ${big ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-[28px]'}`}>
                         {item.title}
                       </h4>
