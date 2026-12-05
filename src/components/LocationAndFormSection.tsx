@@ -9,7 +9,7 @@ import {
   buildWhatsAppUrl,
   type Lang,
 } from '../utils/whatsapp'
-import villageAerialImg from '../assets/photos/village-aerial.jpg'
+import { LocationMap } from './LocationMap'
 import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface LocationAndFormSectionProps {
@@ -123,27 +123,14 @@ export function LocationAndFormSection({
               </p>
             </div>
 
-            {/* Real Village Photo + Address Overlay */}
-            <div className="relative rounded-3xl overflow-hidden border border-[#171A18]/10 bg-[#141816] aspect-[16/10]">
-              <img
-                src={villageAerialImg}
-                alt="Въезд в коттеджный городок Apple Village со стороны Кульджинского тракта"
-                loading="lazy"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#111513]/90 via-[#111513]/25 to-transparent" />
-              <div className="absolute bottom-0 inset-x-0 p-5 sm:p-6 text-[#F6F4EF]">
-                <div className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#D5B883] shrink-0 mt-1" />
-                  <div>
-                    <div className="text-[11px] uppercase tracking-wider text-[#D5B883]">
-                      {t.location.addressLabel}
-                    </div>
-                    <div className="text-sm sm:text-base font-medium leading-snug mt-0.5">
-                      {t.location.addressValue}
-                    </div>
-                  </div>
-                </div>
+            {/* Drawn road map with travel times */}
+            <LocationMap t={t} />
+
+            <div className="flex items-start gap-2.5 text-sm text-[#3B403C]">
+              <MapPin className="w-4 h-4 text-[#8A6D3B] shrink-0 mt-0.5" />
+              <div>
+                <span className="font-semibold text-[#171A18]">{t.location.addressLabel}: </span>
+                {t.location.addressValue}
               </div>
             </div>
 
@@ -176,13 +163,13 @@ export function LocationAndFormSection({
               </a>
 
               <a
-                href="https://www.google.com/maps/search/?api=1&query=Apple+Village+Tuzdybastau+Almaty"
+                href="https://yandex.kz/maps/?ll=77.064730%2C43.316400&z=14&text=Apple%20Village%20%D0%A2%D1%83%D0%B7%D0%B4%D1%8B%D0%B1%D0%B0%D1%81%D1%82%D0%B0%D1%83"
                 target="_blank"
                 rel="noopener noreferrer"
-                data-track="location_open_google_maps"
+                data-track="location_open_yandex_maps"
                 className="inline-flex items-center gap-2 rounded-full border border-[#171A18]/15 bg-white hover:border-[#1B332A] px-4 py-2.5 text-xs font-semibold text-[#171A18] transition-colors"
               >
-                <span>{t.location.openGoogleMaps}</span>
+                <span>{t.location.openYandexMaps}</span>
                 <ExternalLink className="w-3.5 h-3.5 text-[#8A6D3B]" />
               </a>
 

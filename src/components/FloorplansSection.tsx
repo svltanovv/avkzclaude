@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Box, Calendar, Check, Eye, EyeOff, FileDown, Image as ImageIcon, Layers, Maximize2, X } from 'lucide-react'
+import { Box, Calendar, Check, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
@@ -227,25 +227,6 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 </span>
 
                 <div className="flex items-center gap-2">
-                  {has3d && (
-                    <div className="flex rounded-full border border-[#C9A96E]/40 bg-white/[0.04] p-0.5" role="group" aria-label="2.5D / 3D">
-                      {(['3d', '2d'] as const).map((v) => (
-                        <button
-                          key={v}
-                          type="button"
-                          aria-pressed={view === v}
-                          onClick={() => setView(v)}
-                          data-track={`floorplan_view_${v}`}
-                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            view === v ? 'bg-[#C9A96E] text-[#141816]' : 'text-[#E6D1A7] hover:bg-white/[0.08]'
-                          }`}
-                        >
-                          {v === '2d' ? <ImageIcon className="w-3.5 h-3.5" /> : <Box className="w-3.5 h-3.5" />}
-                          <span>{v === '2d' ? t.floorplans.render25d : t.floorplans.model3d}</span>
-                        </button>
-                      ))}
-                    </div>
-                  )}
                   {!show3d && (<>
                   <button
                     type="button"
@@ -288,7 +269,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   }
                 >
                   {nearView && activePlan.model3d && (
-                    <Plan3DViewer planId={activePlan.model3d} lang={lang} selectedId={room3d} onSelect={setRoom3d} />
+                    <Plan3DViewer planId={activePlan.model3d} lang={lang} selectedId={room3d} onSelect={setRoom3d} onFail={() => setView('2d')} />
                   )}
                 </Suspense>
               ) : (

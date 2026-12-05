@@ -141,3 +141,52 @@ input[type="range"].av-range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .btn-cta::after, .btn-wa::after, .btn-pulse, .hint-swipe { animation: none; }
 }
+
+/* ===== Scroll reveal: the block grows toward the viewer when it scrolls into view ===== */
+[data-reveal] {
+  transform: perspective(900px) translateY(34px) scale(0.9);
+  opacity: 0.35;
+  transition: transform 900ms cubic-bezier(0.2, 0.75, 0.2, 1.05), opacity 700ms ease, box-shadow 900ms ease;
+  will-change: transform;
+}
+[data-reveal].is-in {
+  transform: none;
+  opacity: 1;
+  box-shadow: 0 26px 60px -26px rgba(20, 24, 22, 0.55);
+}
+/* the photo inside slides in from a closer zoom */
+[data-reveal] .reveal-img {
+  transform: scale(1.22);
+  transition: transform 1400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+[data-reveal].is-in .reveal-img { transform: scale(1); }
+[data-reveal].is-in:hover .reveal-img { transform: scale(1.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal], [data-reveal] .reveal-img { transform: none !important; opacity: 1 !important; transition: none; }
+}
+
+/* video gets a short golden glow after "Видеообзор городка" scrolls to it */
+@keyframes video-flash {
+  0%, 100% { box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15); }
+  30% { box-shadow: 0 0 0 6px rgba(201, 169, 110, 0.75), 0 25px 60px -12px rgba(201, 169, 110, 0.6); }
+}
+.video-flash { animation: video-flash 1.6s ease-out 0.5s 2; }
+
+/* tab content swap */
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.fade-up { animation: fade-up 420ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .fade-up, .video-flash { animation: none; } }
+
+/* location map */
+@keyframes map-route { to { stroke-dashoffset: -120; } }
+.map-route { animation: map-route 4s linear infinite; }
+@keyframes map-pulse {
+  0% { transform: scale(0.6); opacity: 0.55; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+.map-pulse { transform-box: fill-box; transform-origin: center; animation: map-pulse 2.2s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .map-route, .map-pulse { animation: none; } }

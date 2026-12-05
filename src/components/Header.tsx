@@ -24,9 +24,8 @@ export function Header({ lang, onLangChange, t, onBookViewingClick }: HeaderProp
 
   const navLinks = [
     { href: '#infrastructure', label: t.nav.infrastructure },
-    { href: '#masterplan', label: t.nav.masterplan },
-    { href: '#constructive', label: t.nav.constructive },
     { href: '#floorplans', label: t.nav.floorplans },
+    { href: '#constructive', label: t.nav.constructive },
     { href: '#calculator', label: t.nav.calculator },
     { href: '#location', label: t.nav.location },
   ]

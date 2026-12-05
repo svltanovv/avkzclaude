@@ -12,6 +12,8 @@ interface Plan3DViewerProps {
   selectedId: string | null
   onSelect: (id: string | null) => void
   large?: boolean
+  /** WebGL unavailable: the parent shows the picture of the plan instead */
+  onFail?: () => void
 }
 
 const PIN_RING: Record<RoomZone, string> = {
@@ -36,7 +38,7 @@ const L = {
     buttons: 'Жоғарыдағы батырмалар: қабаттар, қабырға кесігі және үстінен көрініс' },
 }
 
-export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large }: Plan3DViewerProps) {
+export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large, onFail }: Plan3DViewerProps) {
   const rooms = PLAN_ROOMS[planId]
   const hasMezz = planHasMezzanine(planId)
   const stageRef = useRef<HTMLDivElement>(null)
@@ -70,6 +72,7 @@ export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large
       api = mountPlan(el, PLAN_GEOMETRY[planId], PLAN_ROOMS[planId])
     } catch {
       setFailed(true)
+      onFail?.()
       return
     }
     apiRef.current = api

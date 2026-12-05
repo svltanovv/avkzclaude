@@ -1,14 +1,14 @@
 import {
+  BatteryCharging,
   Calendar,
   Check,
+  ChevronDown,
   Droplets,
-  ExternalLink,
   Flame,
   KeyRound,
   Landmark,
   Play,
   Wifi,
-  Zap,
 } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import poolAerialImg from '../assets/photos/pool-aerial.jpg'
@@ -30,9 +30,25 @@ const IMAGE_MAP = {
   security: entranceSignImg,
 } as const
 
-const UTILITY_ICONS = [Droplets, Flame, Zap, Wifi, Landmark] as const
+const UTILITY_ICONS = [Droplets, Flame, BatteryCharging, Wifi, Landmark] as const
+// HD stock photos (Unsplash / Pexels licences: free use, hotlinking allowed), same order as t.infra.utilities
+const UTILITY_PHOTOS = [
+  'https://images.unsplash.com/photo-1519455953755-af066f52f1a6?auto=format&fit=crop&w=1100&q=80', // water splash
+  'https://images.pexels.com/photos/7859953/pexels-photo-7859953.jpeg?auto=compress&cs=tinysrgb&w=1100', // gas boiler service
+  'https://images.unsplash.com/photo-1615829386703-e2bb66a7cb7d?auto=format&fit=crop&w=900&q=80', // EV charging
+  'https://images.unsplash.com/photo-1594915440248-1e419eba6611?auto=format&fit=crop&w=900&q=80', // fibre optics
+  'https://images.unsplash.com/photo-1741156386380-0236c72eb6f9?auto=format&fit=crop&w=900&q=80', // keys to your own house
+] as const
 const YOUTUBE_SHORT_ID = 'uDSuVZ2VXbY'
-const YOUTUBE_SHORT_URL = 'https://youtube.com/shorts/uDSuVZ2VXbY'
+
+const scrollToVideo = () => {
+  const el = document.getElementById('video-tour-player')
+  if (!el) return
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  el.classList.remove('video-flash')
+  void el.offsetWidth
+  el.classList.add('video-flash')
+}
 
 export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureSectionProps) {
   return (
@@ -64,6 +80,7 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
             return (
               <article
                 key={card.id}
+                data-reveal
                 className={`group relative rounded-2xl overflow-hidden bg-[#141816] border border-[#171A18]/10 ${
                   isLarge
                     ? 'md:col-span-3 min-h-[340px] sm:min-h-[390px]'
@@ -74,7 +91,7 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
                   src={IMAGE_MAP[card.imageKey]}
                   alt={card.title}
                   loading="lazy"
-                  className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  className="reveal-img absolute inset-0 w-full h-full object-cover object-center"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#111513]/95 via-[#111513]/45 to-transparent" />
 
@@ -102,10 +119,16 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
         <div className="mt-12 sm:mt-16 rounded-3xl bg-white border border-[#171A18]/10 p-6 sm:p-8 lg:p-12 shadow-sm">
           <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 space-y-5">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#C9A96E]/40 bg-[#F6F4EF] px-3.5 py-1.5 text-xs font-semibold tracking-[0.14em] uppercase text-[#8A6D3B]">
+              <button
+                type="button"
+                onClick={scrollToVideo}
+                data-track="video_tour_scroll_to_video"
+                className="btn-cta inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs tracking-[0.12em] uppercase cursor-pointer"
+              >
                 <Play className="w-3.5 h-3.5 fill-current" />
                 <span>{t.infra.videoEyebrow}</span>
-              </div>
+                <ChevronDown className="w-4 h-4 lg:-rotate-90" />
+              </button>
 
               <h3 className="font-display text-2xl sm:text-3xl lg:text-4xl text-[#171A18] leading-tight">
                 {t.infra.videoTitle}
@@ -136,22 +159,11 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
                   <Calendar className="w-4 h-4" />
                   <span>{t.infra.videoCtaViewing}</span>
                 </button>
-
-                <a
-                  href={YOUTUBE_SHORT_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track="video_tour_youtube_open"
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-[#171A18]/15 hover:border-[#1B332A] text-[#171A18] text-sm font-medium px-6 py-3.5 transition-colors"
-                >
-                  <span>{t.infra.videoCtaYoutube}</span>
-                  <ExternalLink className="w-4 h-4 text-[#8A6D3B]" />
-                </a>
               </div>
             </div>
 
             <div className="lg:col-span-5 flex justify-center">
-              <div className="w-full max-w-[300px] sm:max-w-[320px] aspect-[9/16] rounded-2xl overflow-hidden bg-[#141816] border border-[#171A18]/15 shadow-2xl shadow-black/15">
+              <div id="video-tour-player" className="w-full max-w-[300px] sm:max-w-[320px] aspect-[9/16] scroll-mt-24 rounded-2xl overflow-hidden bg-[#141816] border border-[#171A18]/15 shadow-2xl shadow-black/15">
                 <iframe
                   src={`https://www.youtube.com/embed/${YOUTUBE_SHORT_ID}?rel=0&modestbranding=1`}
                   title={t.infra.videoTitle}
@@ -182,29 +194,41 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5 pt-8">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-5 pt-8">
             {t.infra.utilities.map((item, idx) => {
               const Icon = UTILITY_ICONS[idx % UTILITY_ICONS.length]
+              const big = idx < 2
               return (
-                <div
+                <article
                   key={item.title}
-                  className="rounded-2xl bg-white/[0.05] border border-white/10 p-5 flex flex-col justify-between gap-4 hover:bg-white/[0.08] transition-colors"
+                  data-reveal
+                  className={`group relative overflow-hidden rounded-2xl border border-white/12 bg-[#0F1A15] ${
+                    big ? 'lg:col-span-3 min-h-[300px] sm:min-h-[340px]' : 'lg:col-span-2 min-h-[280px] sm:min-h-[310px]'
+                  } ${idx === 4 ? 'sm:col-span-2 lg:col-span-2' : ''}`}
                 >
-                  <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#C9A96E]/15 border border-[#C9A96E]/30 flex items-center justify-center text-[#D5B883]">
-                      <Icon className="w-5 h-5" />
+                  <img
+                    src={UTILITY_PHOTOS[idx]}
+                    alt={item.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="reveal-img absolute inset-0 w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#08110D] via-[#08110D]/70 to-[#08110D]/5" />
+                  <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-6">
+                    <span className="self-start inline-flex items-center gap-2 rounded-full bg-[#0B1410]/75 backdrop-blur-md border border-[#C9A96E]/45 px-3 py-1.5 text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#F2D9A2]">
+                      <Icon className="w-4 h-4" />
+                      {item.kicker}
+                    </span>
+                    <div className="space-y-2">
+                      <h4 className={`font-extrabold leading-[1.05] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] ${big ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-[28px]'}`}>
+                        {item.title}
+                      </h4>
+                      <p className="text-sm sm:text-[15px] font-medium text-[#EDF2EE]/92 leading-snug max-w-md">
+                        {item.detail}
+                      </p>
                     </div>
-                    <h4 className="font-semibold text-sm sm:text-base text-[#F6F4EF]">
-                      {item.title}
-                    </h4>
-                    <p className="text-xs text-[#DCE3DF]/78 leading-relaxed">
-                      {item.detail}
-                    </p>
                   </div>
-                  <div className="pt-3 border-t border-white/10 text-[11px] font-medium tracking-wide text-[#D5B883]">
-                    {item.provider}
-                  </div>
-                </div>
+                </article>
               )
             })}
           </div>

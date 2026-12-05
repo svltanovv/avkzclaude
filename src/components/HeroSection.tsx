@@ -51,8 +51,8 @@ export function HeroSection({ t, onBookViewingClick }: HeroSectionProps) {
             {/* Primary Actions */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <a
-                href="#masterplan"
-                data-track="hero_choose_cottage"
+                href="#floorplans"
+                data-track="hero_choose_plan"
                 className="inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#D5B883]/80 bg-white/10 hover:bg-[#C9A96E]/25 backdrop-blur-sm text-[#F6F4EF] font-semibold text-sm px-7 py-3.5 transition-all hover:-translate-y-0.5"
               >
                 <span>{t.hero.ctaChoose}</span>

@@ -5,13 +5,13 @@ import type { Lang } from './utils/whatsapp'
 import { Header } from './components/Header'
 import { HeroSection } from './components/HeroSection'
 import { InfrastructureSection } from './components/InfrastructureSection'
-import { MasterplanSection } from './components/MasterplanSection'
 import { ConstructiveSection } from './components/ConstructiveSection'
 import { FloorplansSection } from './components/FloorplansSection'
 import { CalculatorSection } from './components/CalculatorSection'
 import { LocationAndFormSection } from './components/LocationAndFormSection'
 import { Footer } from './components/Footer'
 import { StickyActionBar } from './components/StickyActionBar'
+import { useScrollReveal } from './hooks/useScrollReveal'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('ru')
@@ -20,6 +20,7 @@ export default function App() {
   const [buttonContext, setButtonContext] = useState<string>('viewing_form_direct')
 
   const t = translations[lang]
+  useScrollReveal()
 
   useEffect(() => {
     document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru'
@@ -29,11 +30,6 @@ export default function App() {
     setButtonContext(context)
     const el = document.getElementById('viewing')
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
-  const handleSelectLotForViewing = (lot: Lot) => {
-    setSelectedLot(lot)
-    scrollToViewingForm(`masterplan_lot_${lot.id}`)
   }
 
   const handleRequestCalcSchedule = (summary: string) => {
@@ -53,13 +49,8 @@ export default function App() {
       <main className="flex-1">
         <HeroSection t={t} onBookViewingClick={scrollToViewingForm} />
         <InfrastructureSection t={t} onBookViewingClick={scrollToViewingForm} />
-        <MasterplanSection
-          lang={lang}
-          t={t}
-          onSelectLotForViewing={handleSelectLotForViewing}
-        />
-        <ConstructiveSection lang={lang} t={t} />
         <FloorplansSection lang={lang} t={t} onBookViewingClick={scrollToViewingForm} />
+        <ConstructiveSection lang={lang} t={t} />
         <CalculatorSection
           lang={lang}
           t={t}
