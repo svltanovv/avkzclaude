@@ -1,115 +1,144 @@
 import { GraduationCap, MapPin, Plane, ShoppingBag } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
+import { LOCATION_MAP as M } from '../data/locationMapData'
 
 /*
-  Drawn scheme (north up) of the real road layout east of Almaty, traced from OpenStreetMap:
-  the village sits just north of the Kuldzha highway; west of it the highway crosses the
-  Eastern bypass (ВОАД), which runs south past Tole bi to Al-Farabi; the airport is to the north-west.
+  Real map, north up: roads, rivers, lakes and the airport runways are OpenStreetMap geometry
+  (src/data/locationMapData.ts), the village pin is its 2GIS position. Only the styling is ours.
 */
 
-// numbered points, same order as t.location.map.points
-const POINTS: Array<[number, number]> = [
-  [452, 266], // 1 Aport Mall East
-  [292, 112], // 2 airport
-  [378, 282], // 3 ВОАД junction
-  [346, 392], // 4 Tole bi
-  [333, 470], // 5 Al-Farabi
-  [690, 252], // 6 schools & kindergartens
-]
-const VILLAGE: [number, number] = [575, 236]
-
-const KULDZHA = 'M -10 302 C 140 300 260 292 378 282 S 610 250 810 214'
-const VOAD = 'M 585 -10 C 500 100 420 200 378 282 S 330 420 333 510'
-const TOLE_BI = 'M -10 400 L 346 392'
-const AL_FARABI = 'M -10 472 C 120 470 240 471 333 470'
-const ROUTE = 'M 575 252 C 520 258 440 270 378 282 S 332 420 333 470'
+const P = M.points
+// numbered points, same order as t.location.map.points (the 6th is the nearest school)
+const NUMBERED: ReadonlyArray<readonly [number, number]> = [P.aport, P.airport, P.voad, P.toleBi, P.alFarabi, P.schools[0].xy]
+// 1 km at this projection (lon 0.012343° at 43.3° N)
+const KM = 0.012343 * (M.w / (77.118 - 76.902))
 
 const LEGEND_ICONS = [ShoppingBag, Plane, null, null, null, GraduationCap] as const
 
+/** a label with a halo, readable over any road */
+function Label({ x, y, text, rotate = 0, size = 15, weight = 700, color = '#6B5226' }: { x: number; y: number; text: string; rotate?: number; size?: number; weight?: number; color?: string }) {
+  return (
+    <text
+      x={x}
+      y={y}
+      transform={rotate ? `rotate(${rotate} ${x} ${y})` : undefined}
+      textAnchor="middle"
+      fontSize={size}
+      fontWeight={weight}
+      fill={color}
+      stroke="#F3F1EA"
+      strokeWidth={5}
+      strokeLinejoin="round"
+      paintOrder="stroke"
+    >
+      {text}
+    </text>
+  )
+}
+
 export function LocationMap({ t }: { t: Translations }) {
   const m = t.location.map
+  const [vx, vy] = P.village
   return (
     <figure className="rounded-3xl overflow-hidden border border-[#171A18]/10 bg-white shadow-sm" data-reveal>
-      <div className="relative bg-[#EEF0E8]">
-        <svg viewBox="0 0 800 500" className="block w-full h-auto" role="img" aria-label={m.title}>
+      <div className="relative bg-[#F3F1EA]">
+        <svg viewBox={`0 0 ${M.w} ${M.h}`} className="block w-full h-auto" role="img" aria-label={m.title}>
           <defs>
-            <pattern id="city-grid" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-4)">
-              <path d="M 22 0 L 0 0 0 22" fill="none" stroke="#D9D2C2" strokeWidth="1" />
-            </pattern>
-            <linearGradient id="mountains" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#B9CDB2" />
-              <stop offset="1" stopColor="#8FB08A" />
-            </linearGradient>
             <filter id="pin-shadow" x="-50%" y="-50%" width="200%" height="200%">
               <feDropShadow dx="0" dy="3" stdDeviation="3" floodColor="#141816" floodOpacity="0.35" />
             </filter>
           </defs>
 
-          {/* city of Almaty */}
-          <path d="M -10 228 C 90 236 230 250 330 262 C 345 330 330 420 320 510 L -10 510 Z" fill="#F4EFE4" />
-          <path d="M -10 228 C 90 236 230 250 330 262 C 345 330 330 420 320 510 L -10 510 Z" fill="url(#city-grid)" />
-          <text x="120" y="350" className="fill-[#B5AA92]" fontSize="34" fontWeight="700" letterSpacing="6">{m.city.toUpperCase()}</text>
+          {/* water */}
+          <path d={M.water} fill="#BFDCE8" stroke="#A9CFE0" strokeWidth="1" />
+          <path d={M.rivers} fill="none" stroke="#A9D0E3" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
 
-          {/* foothills of the Zailiysky Alatau */}
-          <path d="M 420 510 L 470 400 L 520 430 L 575 352 L 625 398 L 680 330 L 730 372 L 810 318 L 810 510 Z" fill="url(#mountains)" opacity="0.85" />
-          <path d="M 520 510 L 575 420 L 620 452 L 690 392 L 750 430 L 810 400 L 810 510 Z" fill="#7FA27A" opacity="0.6" />
-          <text x="790" y="490" textAnchor="end" className="hidden sm:inline fill-[#F4F7F1]" fontSize="17" fontWeight="600" letterSpacing="2">{m.mountains}</text>
+          {/* airport runways */}
+          <path d={M.runways} fill="none" stroke="#CFCCC2" strokeWidth="9" strokeLinecap="butt" />
+          <path d={M.runways} fill="none" stroke="#FFFFFF" strokeWidth="1.2" strokeDasharray="10 9" />
 
-          {/* airport */}
-          <g transform="translate(292 112) rotate(-28)">
-            <rect x="-70" y="-7" width="140" height="14" rx="3" fill="#C9C7BF" />
-            <line x1="-62" y1="0" x2="62" y2="0" stroke="#fff" strokeWidth="2" strokeDasharray="10 8" />
-          </g>
+          {/* the street network of the city and suburbs */}
+          <path d={M.roads.minor} fill="none" stroke="#FFFFFF" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={M.roads.major} fill="none" stroke="#DCD5C3" strokeWidth="6.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={M.roads.major} fill="none" stroke="#FFFFFF" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <path d={M.roads.bakad} fill="none" stroke="#D8CDB4" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
 
-          {/* roads */}
-          {[KULDZHA, VOAD, TOLE_BI, AL_FARABI].map((d, i) => (
-            <path key={`c${i}`} d={d} fill="none" stroke="#FFFFFF" strokeWidth={i < 2 ? 15 : 10} strokeLinecap="round" />
+          {/* the roads that matter for the commute */}
+          {[M.roads.toleBi, M.roads.alFarabi].map((d, i) => (
+            <g key={`s${i}`}>
+              <path d={d} fill="none" stroke="#FFFFFF" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={d} fill="none" stroke="#EFCB86" strokeWidth="5.5" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
           ))}
-          <path id="road-kuldzha" d={KULDZHA} fill="none" stroke="#E7B65C" strokeWidth="8" strokeLinecap="round" />
-          <path id="road-voad" d={VOAD} fill="none" stroke="#E7B65C" strokeWidth="8" strokeLinecap="round" />
-          <path d={TOLE_BI} fill="none" stroke="#D6CDB9" strokeWidth="5" strokeLinecap="round" />
-          <path d={AL_FARABI} fill="none" stroke="#D6CDB9" strokeWidth="5" strokeLinecap="round" />
+          {[M.roads.kuldzha, M.roads.voad].map((d, i) => (
+            <g key={`k${i}`}>
+              <path d={d} fill="none" stroke="#FFFFFF" strokeWidth="12" strokeLinecap="round" strokeLinejoin="round" />
+              <path d={d} fill="none" stroke="#E2A93F" strokeWidth="7.5" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+          ))}
 
           {/* the way from the village into town */}
-          <path d={ROUTE} fill="none" stroke="#1B332A" strokeWidth="4" strokeLinecap="round" strokeDasharray="2 10" className="map-route" />
+          <path d={M.route} fill="none" stroke="#1B332A" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="2 9" className="map-route" />
 
-          {/* road names */}
-          <g className="hidden sm:inline" fontSize="14" fontWeight="700" fill="#7A5E2E">
-            <text dy="-10"><textPath href="#road-kuldzha" startOffset="77%">{m.roads.kuldzha}</textPath></text>
-            <text dy="-10"><textPath href="#road-voad" startOffset="8%">{m.roads.voad}</textPath></text>
-            <text x="30" y="388" fill="#8E8572">{m.roads.toleBi}</text>
-            <text x="30" y="460" fill="#8E8572">{m.roads.alFarabi}</text>
+          {/* names (on phones the numbered list below does this job) */}
+          <g className="hidden sm:inline">
+            <Label x={392} y={360} rotate={-47} text={m.roads.kuldzha} />
+            <Label x={330} y={540} rotate={-83} text={m.roads.voad} />
+            <Label x={190} y={598} rotate={-4} text={m.roads.toleBi} color="#8A7246" size={14} />
+            <Label x={130} y={712} rotate={-12} text={m.roads.alFarabi} color="#8A7246" size={14} />
           </g>
+          <Label x={120} y={470} text={m.city.toUpperCase()} size={34} weight={800} color="#B9AE95" />
 
-          {/* north arrow */}
-          <g transform="translate(756 46)">
-            <circle r="20" fill="#FFFFFF" opacity="0.85" />
-            <path d="M 0 -13 L 6 6 L 0 2 L -6 6 Z" fill="#1B332A" />
-            <text y="17" textAnchor="middle" fontSize="9" fontWeight="700" fill="#1B332A">N</text>
-          </g>
+          {/* other schools and the kindergarten near the village */}
+          {P.schools.slice(1).filter((s) => Math.hypot(s.xy[0] - vx, s.xy[1] - vy) > 70).map((s, i) => (
+            <g key={i} transform={`translate(${s.xy[0]} ${s.xy[1]})`}>
+              <circle r="9" fill="#FFFFFF" stroke="#1B332A" strokeWidth="2.5" />
+              <circle r="3.5" fill="#1B332A" />
+            </g>
+          ))}
 
           {/* numbered points */}
-          {POINTS.map(([x, y], i) => (
+          {NUMBERED.map(([x, y], i) => (
             <g key={i} transform={`translate(${x} ${y})`} filter="url(#pin-shadow)">
-              <circle r="17" fill="#1B332A" stroke="#F2D9A2" strokeWidth="3" />
-              <text y="6.5" textAnchor="middle" fontSize="18" fontWeight="800" fill="#F2D9A2">{i + 1}</text>
+              <circle r="21" fill="#1B332A" stroke="#F2D9A2" strokeWidth="3.5" />
+              <text y="7.5" textAnchor="middle" fontSize="22" fontWeight="800" fill="#F2D9A2">{i + 1}</text>
             </g>
           ))}
 
           {/* the village */}
-          <g transform={`translate(${VILLAGE[0]} ${VILLAGE[1]})`}>
-            <circle r="34" fill="#C9A96E" opacity="0.25" className="map-pulse" />
+          <g transform={`translate(${vx} ${vy})`}>
+            <circle r="40" fill="#C9A96E" opacity="0.28" className="map-pulse" />
             <g filter="url(#pin-shadow)">
-              <path d="M 0 16 C -14 -2 -20 -10 -20 -22 A 20 20 0 1 1 20 -22 C 20 -10 14 -2 0 16 Z" fill="#C9A96E" stroke="#fff" strokeWidth="3" />
-              <circle cy="-22" r="7" fill="#fff" />
+              <path d="M 0 0 C -15 -18 -22 -27 -22 -40 A 22 22 0 1 1 22 -40 C 22 -27 15 -18 0 0 Z" fill="#C9A96E" stroke="#FFFFFF" strokeWidth="3.5" />
+              <circle cy="-40" r="8" fill="#FFFFFF" />
             </g>
-            <g transform="translate(0 -66)">
-              <rect x="-82" y="-19" width="164" height="34" rx="17" fill="#1B332A" />
-              <text y="5" textAnchor="middle" fontSize="18" fontWeight="800" fill="#F6F4EF">{m.village}</text>
+            <g transform="translate(0 -86)">
+              <rect x="-90" y="-21" width="180" height="38" rx="19" fill="#1B332A" />
+              <text y="6" textAnchor="middle" fontSize="20" fontWeight="800" fill="#F6F4EF">{m.village}</text>
             </g>
+          </g>
+
+          {/* north arrow + scale */}
+          <g transform={`translate(${M.w - 40} 40)`}>
+            <circle r="22" fill="#FFFFFF" opacity="0.9" />
+            <path d="M 0 -14 L 7 7 L 0 2 L -7 7 Z" fill="#1B332A" />
+            <text y="18" textAnchor="middle" fontSize="10" fontWeight="800" fill="#1B332A">N</text>
+          </g>
+          <g transform={`translate(24 ${M.h - 30})`}>
+            <rect x="-8" y="-20" width={KM * 2 + 46} height="32" rx="8" fill="#FFFFFF" opacity="0.85" />
+            <path d={`M 0 0 h ${KM * 2} M 0 -6 v 6 M ${KM} -4 v 4 M ${KM * 2} -6 v 6`} stroke="#1B332A" strokeWidth="2.5" fill="none" />
+            <text x={KM * 2 + 8} y="4" fontSize="14" fontWeight="700" fill="#1B332A">2 км</text>
           </g>
         </svg>
         <figcaption className="absolute left-3 top-2 text-[10px] sm:text-[11px] text-[#6B6F68]">{m.note}</figcaption>
+        <a
+          href="https://www.openstreetmap.org/copyright"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="absolute right-2 bottom-1.5 text-[9px] sm:text-[10px] text-[#6B6F68] hover:underline"
+        >
+          © OpenStreetMap
+        </a>
       </div>
 
       {/* travel times */}

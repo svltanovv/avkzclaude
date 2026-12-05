@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { Box, Calendar, Check, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
+import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Box, Calendar, Check, ChevronRight, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
@@ -183,10 +183,9 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   setRoom3d(null)
                 }}
                 data-track={`floorplan_tab_${variant.id}`}
+                style={selected ? undefined : ({ '--tap-bg': '#232A25', '--tap-delay': `${idx * 1.3}s` } as CSSProperties)}
                 className={`group relative flex items-center gap-3 rounded-2xl px-3.5 sm:px-4 py-3 sm:py-3.5 text-left border-2 transition-all duration-200 cursor-pointer ${
-                  selected
-                    ? 'btn-cta border-[#F6E4C1]/80'
-                    : 'bg-white/[0.05] text-[#F1ECE2] border-[#C9A96E]/40 hover:border-[#D5B883] hover:bg-[#C9A96E]/12 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-8px_rgba(201,169,110,0.55)]'
+                  selected ? 'btn-cta border-[#F6E4C1]/80' : 'tap-me text-[#F6F1E6]'
                 }`}
               >
                 <span
@@ -211,6 +210,11 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                     </span>
                   )}
                 </span>
+                {!selected && (
+                  <span className="tap-arrow grid place-items-center shrink-0 w-7 h-7 rounded-full bg-[#C9A96E] text-[#141816] shadow-[0_0_14px_rgba(201,169,110,0.6)]">
+                    <ChevronRight className="w-4 h-4" strokeWidth={3} />
+                  </span>
+                )}
               </button>
             )
           })}

@@ -152,7 +152,7 @@ export function LocationAndFormSection({
             {/* Map Deep Links & Direct Phone */}
             <div className="flex flex-wrap items-center gap-3">
               <a
-                href="https://2gis.kz/almaty/search/Apple%20Village%20Туздыбастау"
+                href="https://2gis.kz/almaty/geo/70030077008437034"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="location_open_2gis"
@@ -163,7 +163,7 @@ export function LocationAndFormSection({
               </a>
 
               <a
-                href="https://yandex.kz/maps/?ll=77.064730%2C43.316400&z=14&text=Apple%20Village%20%D0%A2%D1%83%D0%B7%D0%B4%D1%8B%D0%B1%D0%B0%D1%81%D1%82%D0%B0%D1%83"
+                href="https://yandex.kz/maps/?ll=77.064953%2C43.347236&z=15&pt=77.064953%2C43.347236%2Cpm2rdm"
                 target="_blank"
                 rel="noopener noreferrer"
                 data-track="location_open_yandex_maps"
