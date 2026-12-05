@@ -1,8 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, ExternalLink, MapPin, Phone, Send, X } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Gift, MapPin, Phone, Send, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import type { Lot } from '../services/lotsService'
-import { getClientIds, getStoredUtmParams, trackEvent } from '../utils/tracking'
+import { trackEvent } from '../utils/tracking'
+import { sendLead } from '../utils/lead'
+import { isValidNational } from '../utils/phone'
+import { PhoneInput } from './PhoneInput'
 import {
   SALES_PHONE_DISPLAY,
   SALES_PHONE_RAW,
@@ -35,6 +38,7 @@ export function LocationAndFormSection({
   // Honeypot field: stays hidden & empty for humans
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [phoneBad, setPhoneBad] = useState(false)
 
   useEffect(() => {
     if (prefilledComment) {
@@ -45,59 +49,41 @@ export function LocationAndFormSection({
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
 
-    const digits = phone.replace(/\D/g, '')
-    if (!name.trim() || digits.length < 10) {
+    const badPhone = !isValidNational(phone)
+    setPhoneBad(badPhone)
+    if (!name.trim() || badPhone) {
       trackEvent('form_validation_error', {
         form: 'viewing_request',
         ...(selectedLot ? { lot_id: selectedLot.id } : {}),
       })
-      setStatus('error')
+      if (!badPhone) setStatus('error')
       return
     }
 
     setStatus('submitting')
-
-    const payload = {
-      name: name.trim(),
-      phone: phone.trim(),
-      comment: comment.trim(),
-      lotId: selectedLot?.id ?? '',
-      buttonContext: buttonContext || 'viewing_form_direct',
+    const context = buttonContext || 'viewing_form_direct'
+    const ok = await sendLead({
+      name,
+      phoneDigits: phone,
+      comment,
+      lotId: selectedLot?.id,
+      buttonContext: context,
       lang,
-      pageUrl: window.location.href,
-      website, // honeypot
-      utm: getStoredUtmParams(),
-      clientIds: getClientIds(),
-    }
-
-    try {
-      const response = await fetch('/.netlify/functions/submit-lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      })
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
-      }
-
-      setStatus('success')
-      setName('')
-      setPhone('')
-      setComment('')
-      trackEvent('form_submit_success', {
-        form: 'viewing_request',
-        button_context: payload.buttonContext,
-        ...(selectedLot ? { lot_id: selectedLot.id } : {}),
-      })
-    } catch {
+      website,
+    })
+    trackEvent(ok ? 'form_submit_success' : 'form_submit_error', {
+      form: 'viewing_request',
+      button_context: context,
+      ...(selectedLot ? { lot_id: selectedLot.id } : {}),
+    })
+    if (!ok) {
       setStatus('error')
-      trackEvent('form_submit_error', {
-        form: 'viewing_request',
-        button_context: payload.buttonContext,
-        ...(selectedLot ? { lot_id: selectedLot.id } : {}),
-      })
+      return
     }
+    setStatus('success')
+    setName('')
+    setPhone('')
+    setComment('')
   }
 
   const waFallbackText =
@@ -189,6 +175,17 @@ export function LocationAndFormSection({
             id="viewing"
             className="lg:col-span-6 rounded-3xl bg-white border border-[#171A18]/10 p-6 sm:p-8 lg:p-10 shadow-sm"
           >
+            {/* the gift: 10 mln ₸ off as pre-finish */}
+            <div className="relative overflow-hidden rounded-2xl bg-[#1B332A] text-[#F6F4EF] px-4 py-3.5 sm:px-5 sm:py-4 mb-6 flex items-center gap-3.5">
+              <span className="grid place-items-center shrink-0 w-11 h-11 rounded-full bg-[#C9A96E] text-[#141816] shadow-[0_0_18px_rgba(201,169,110,0.6)]">
+                <Gift className="w-5 h-5" />
+              </span>
+              <div className="min-w-0">
+                <div className="font-display text-xl sm:text-2xl font-bold text-[#F2D9A2] leading-tight">{t.location.offerTitle}</div>
+                <div className="text-xs sm:text-sm font-semibold text-[#F6F4EF]/90 leading-snug">{t.location.offerGift}</div>
+              </div>
+            </div>
+
             <div className="space-y-2 mb-6">
               <h3 className="font-display text-2xl sm:text-3xl text-[#171A18]">
                 {t.location.formTitle}
@@ -282,16 +279,18 @@ export function LocationAndFormSection({
                   >
                     {t.location.phoneLabel}
                   </label>
-                  <input
+                  <PhoneInput
                     id="av-phone"
-                    name="phone"
-                    type="tel"
-                    required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder={t.location.phonePlaceholder}
-                    className="w-full rounded-xl border border-[#171A18]/15 bg-[#FBF9F5] px-4 py-3 text-sm text-[#171A18] placeholder:text-[#989A96] focus:border-[#1B332A] focus:outline-none focus:ring-2 focus:ring-[#1B332A]/15"
+                    onChange={(d) => {
+                      setPhone(d)
+                      if (phoneBad && isValidNational(d)) setPhoneBad(false)
+                    }}
+                    invalid={phoneBad}
                   />
+                  <p className={`mt-1.5 text-[11px] leading-snug ${phoneBad ? 'text-[#B5462C] font-semibold' : 'text-[#7D807C]'}`}>
+                    {phoneBad ? t.location.phoneInvalid : t.location.phoneHint}
+                  </p>
                 </div>
 
                 <div>

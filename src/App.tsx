@@ -11,6 +11,7 @@ import { CalculatorSection } from './components/CalculatorSection'
 import { LocationAndFormSection } from './components/LocationAndFormSection'
 import { Footer } from './components/Footer'
 import { StickyActionBar } from './components/StickyActionBar'
+import { LeadPopup } from './components/LeadPopup'
 import { useScrollReveal } from './hooks/useScrollReveal'
 
 export default function App() {
@@ -68,6 +69,7 @@ export default function App() {
 
       <Footer lang={lang} t={t} />
       <StickyActionBar lang={lang} t={t} onRequestClick={scrollToViewingForm} />
+      <LeadPopup lang={lang} t={t} />
     </div>
   )
 }

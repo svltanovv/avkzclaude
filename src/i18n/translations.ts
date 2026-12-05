@@ -204,6 +204,15 @@ export interface Translations {
     submitBtn: string
     submittingBtn: string
     privacyNote: string
+    phoneHint: string
+    phoneInvalid: string
+    offerBadge: string
+    offerTitle: string
+    offerGift: string
+    offerText: string
+    offerCta: string
+    offerClose: string
+    offerSuccess: string
     successTitle: string
     successDesc: string
     errorDesc: string
@@ -543,6 +552,15 @@ export const translations: Record<Lang, Translations> = {
       submitBtn: 'Записаться на просмотр',
       submittingBtn: 'Отправляем заявку...',
       privacyNote: 'Нажимая кнопку, вы соглашаетесь на обработку контактных данных для связи отделом продаж QZNA Development.',
+      phoneHint: 'Код +7 уже стоит — просто наберите номер, восьмёрка не нужна',
+      phoneInvalid: 'Проверьте номер: нужно 10 цифр после +7',
+      offerBadge: 'Только при заявке с сайта',
+      offerTitle: 'Скидка 10 000 000 ₸',
+      offerGift: 'Предчистовая отделка — в подарок',
+      offerText: 'Оставьте заявку сейчас: закрепим подарок за вами и пригласим на просмотр.',
+      offerCta: 'Получить скидку 10 млн ₸',
+      offerClose: 'Закрыть',
+      offerSuccess: 'Подарок закреплён за вами. Менеджер скоро позвонит.',
       successTitle: 'Заявка успешно отправлена',
       successDesc: 'Благодарим! Менеджер Apple Village скоро свяжется с вами для подтверждения просмотра.',
       errorDesc: 'Не удалось отправить форму автоматически. Вы можете сразу написать нам в WhatsApp:',
@@ -880,6 +898,15 @@ export const translations: Record<Lang, Translations> = {
       submitBtn: 'Көруге жазылу',
       submittingBtn: 'Өтінім жіберілуде...',
       privacyNote: 'Түймені басу арқылы QZNA Development сату бөлімімен байланыс үшін деректерді өңдеуге келісесіз.',
+      phoneHint: '+7 коды тұр — нөмірді тере беріңіз, 8 керек емес',
+      phoneInvalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 сан болуы керек',
+      offerBadge: 'Тек сайттағы өтінім бойынша',
+      offerTitle: '10 000 000 ₸ жеңілдік',
+      offerGift: 'Тазалау алдындағы әрлеу — сыйлыққа',
+      offerText: 'Өтінімді қазір қалдырыңыз: сыйлықты сізге бекітіп, көруге шақырамыз.',
+      offerCta: '10 млн ₸ жеңілдік алу',
+      offerClose: 'Жабу',
+      offerSuccess: 'Сыйлық сізге бекітілді. Менеджер жақында хабарласады.',
       successTitle: 'Өтінім сәтті жіберілді',
       successDesc: 'Рахмет! Apple Village менеджері жақын арада сізбен хабарласып, көру уақытын нақтылайды.',
       errorDesc: 'Өтінімді автоматты түрде жіберу мүмкін болмады. Бізге бірден WhatsApp арқылы жаза аласыз:',

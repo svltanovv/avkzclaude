@@ -1,10 +1,9 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Box, Calendar, Check, ChevronRight, Eye, EyeOff, FileDown, Layers, Maximize2, X } from 'lucide-react'
+import { Box, Calendar, ChevronRight, Eye, EyeOff, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
-import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
+import { buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import { WhatsAppIcon } from './WhatsAppIcon'
-import { PLAN_ROOMS } from '../data/plans3d'
 
 const Plan3DViewer = lazy(() => import('./Plan3DViewer'))
 
@@ -50,8 +49,6 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   const show3d = has3d && view === '3d'
   const planTitle = isKz ? activePlan.titleKz : activePlan.titleRu
   const planBadge = isKz ? activePlan.badgeKz : activePlan.badgeRu
-  const planSummary = isKz ? activePlan.summaryKz : activePlan.summaryRu
-  const planHighlights = isKz ? activePlan.highlightsKz : activePlan.highlightsRu
   const terraceLabel = isKz ? activePlan.terraceLabelKz : activePlan.terraceLabelRu
 
   useEffect(() => {
@@ -285,143 +282,32 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 </p>
               )}
 
-              {/* Legend + Hint */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-0.5">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[#B7B5AE]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#C9A96E]" />
-                    {t.floorplans.legendLiving}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5A9278]" />
-                    {t.floorplans.legendBedroom}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#5BB3C7]" />
-                    {t.floorplans.legendWet}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#E6D1A7]" />
-                    {t.floorplans.legendTerrace}
-                  </span>
-                </div>
-                <span className="text-[11px] text-[#8E918B]">{t.floorplans.blueprintHint}</span>
-              </div>
             </div>
 
-            {/* Right: Plan Details, Interactive Room Explication & Actions */}
+            {/* Right: plan name, key numbers, actions */}
             <div className="lg:col-span-5 space-y-5">
               <div className="space-y-2.5">
                 <h3 className="font-display text-2xl sm:text-[28px] text-[#F6F4EF] leading-snug">
                   {planTitle}
                 </h3>
-                <p className="text-xs sm:text-sm text-[#D4D0C8]/80 leading-relaxed">
-                  {planSummary}
-                </p>
               </div>
 
-              {/* Key Metrics Row */}
-              <div className="grid grid-cols-3 gap-2.5">
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3">
-                  <div className="font-display text-base sm:text-lg text-[#D5B883]">
-                    157 м²
-                  </div>
-                  <div className="text-[10px] text-[#B7B5AE] mt-0.5 leading-tight">
-                    {terraceLabel}
-                  </div>
+              {/* Key numbers: the only text next to the model */}
+              <div className="grid grid-cols-3 gap-2.5 sm:gap-3">
+                <div className="rounded-2xl bg-white/[0.05] border border-[#C9A96E]/30 p-3 sm:p-4">
+                  <div className="font-display text-2xl sm:text-3xl font-bold text-[#E6C98F] leading-none">157 м²</div>
+                  <div className="text-xs sm:text-sm font-semibold text-[#F6F4EF] mt-1.5 leading-tight">{terraceLabel}</div>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 flex items-center">
-                  <div className="text-xs sm:text-[13px] font-semibold text-[#F6F4EF] leading-snug">
+                <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-3 sm:p-4 flex items-center">
+                  <div className="text-sm sm:text-base font-bold text-[#F6F4EF] leading-snug">
                     {isKz ? activePlan.bedroomsKz : activePlan.bedroomsRu}
                   </div>
                 </div>
-                <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3 flex items-center">
-                  <div className="text-xs sm:text-[13px] font-semibold text-[#F6F4EF] leading-snug">
+                <div className="rounded-2xl bg-white/[0.05] border border-white/12 p-3 sm:p-4 flex items-center">
+                  <div className="text-sm sm:text-base font-bold text-[#F6F4EF] leading-snug">
                     {isKz ? activePlan.bathroomsKz : activePlan.bathroomsRu}
                   </div>
                 </div>
-              </div>
-
-              {/* Highlights */}
-              <ul className="space-y-2">
-                {planHighlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2 text-xs text-[#E4DFD5]/90">
-                    <Check className="w-3.5 h-3.5 text-[#C9A96E] shrink-0 mt-0.5" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-
-              {/* Interactive Room Explication Grid */}
-              <div className="rounded-2xl bg-white/[0.03] border border-white/10 p-4 space-y-2.5">
-                <div className="text-[11px] uppercase tracking-[0.16em] text-[#C9A96E] font-semibold">
-                  {t.floorplans.explicationTitle}
-                </div>
-                {show3d ? (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                  {(activePlan.model3d ? PLAN_ROOMS[activePlan.model3d] : []).map((room) => {
-                    const active = room3d === room.id
-                    return (
-                      <button
-                        key={room.id}
-                        type="button"
-                        onClick={() => setRoom3d((prev) => (prev === room.id ? null : room.id))}
-                        className={`flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer min-w-0 ${
-                          active ? 'bg-[#C9A96E]/22 text-white ring-1 ring-[#C9A96E]/45' : 'text-[#D4D0C8]/85 hover:bg-white/6'
-                        }`}
-                      >
-                        <span
-                          className={`inline-flex items-center justify-center min-w-4 h-4 px-0.5 rounded-full text-[9px] font-bold shrink-0 ${
-                            active ? 'bg-[#C9A96E] text-[#111513]' : 'bg-white/10 text-[#D5B883]'
-                          }`}
-                        >
-                          {room.id}
-                        </span>
-                        <span className="truncate">{isKz ? room.nameKz : room.nameRu}</span>
-                      </button>
-                    )
-                  })}
-                </div>
-                ) : (
-                <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                  {activePlan.rooms.map((room) => {
-                    const active = activeRoomId === room.id
-                    return (
-                      <button
-                        key={room.id}
-                        type="button"
-                        onMouseEnter={() => {
-                          setShowPins(true)
-                          setActiveRoomId(room.id)
-                        }}
-                        onMouseLeave={() => setActiveRoomId(null)}
-                        onClick={() => {
-                          setShowPins(true)
-                          setActiveRoomId((prev) => (prev === room.id ? null : room.id))
-                        }}
-                        className={`flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-[#C9A96E]/22 text-white ring-1 ring-[#C9A96E]/45'
-                            : 'text-[#D4D0C8]/85 hover:bg-white/6'
-                        }`}
-                      >
-                        <span className="inline-flex items-center gap-1.5 min-w-0">
-                          <span
-                            className={`inline-flex items-center justify-center w-4 h-4 rounded-full text-[9px] font-bold shrink-0 ${
-                              active
-                                ? 'bg-[#C9A96E] text-[#111513]'
-                                : 'bg-white/10 text-[#D5B883]'
-                            }`}
-                          >
-                            {room.num}
-                          </span>
-                          <span className="truncate">{isKz ? room.nameKz : room.nameRu}</span>
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-                )}
               </div>
 
               {/* Actions */}
@@ -437,29 +323,15 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                   <span>{t.floorplans.ctaWhatsApp}</span>
                 </a>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => onBookViewingClick(`floorplan_${activePlan.id}`)}
-                    data-track="floorplan_book_viewing"
-                    className="btn-cta inline-flex items-center justify-center gap-2 rounded-full text-xs sm:text-sm px-4 py-3 cursor-pointer"
-                  >
-                    <Calendar className="w-4 h-4" />
-                    <span>{t.floorplans.ctaViewing}</span>
-                  </button>
-
-                  <a
-                    href={BOOKLET_URL}
-                    download={BOOKLET_FILENAME}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-track="pdf_download_floorplans"
-                    className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 hover:border-[#C9A96E]/60 hover:bg-white/5 text-[#F6F4EF] font-medium text-xs sm:text-sm px-4 py-3 transition-colors"
-                  >
-                    <FileDown className="w-4 h-4 text-[#D5B883]" />
-                    <span>{t.floorplans.ctaBooklet}</span>
-                  </a>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => onBookViewingClick(`floorplan_${activePlan.id}`)}
+                  data-track="floorplan_book_viewing"
+                  className="btn-cta w-full inline-flex items-center justify-center gap-2 rounded-full text-sm px-6 py-3.5 cursor-pointer"
+                >
+                  <Calendar className="w-4 h-4" />
+                  <span>{t.floorplans.ctaViewing}</span>
+                </button>
               </div>
             </div>
           </div>

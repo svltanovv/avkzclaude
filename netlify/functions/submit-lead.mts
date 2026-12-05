@@ -76,10 +76,13 @@ export default async (req: Request, context: Context): Promise<Response> => {
   }
 
   const name = (payload.name ?? '').trim().slice(0, 120)
-  const phone = (payload.phone ?? '').trim().slice(0, 40)
-  const digitsOnly = phone.replace(/\D/g, '')
+  // one format for amoCRM: +7 and the 10 national digits (8 707 …, +7 707 …, 707 … all become +77071234567)
+  const rawPhone = (payload.phone ?? '').trim().slice(0, 40)
+  let digitsOnly = rawPhone.replace(/\D/g, '')
+  if (digitsOnly.length === 11 && (digitsOnly[0] === '8' || digitsOnly[0] === '7')) digitsOnly = digitsOnly.slice(1)
+  const phone = digitsOnly.length === 10 ? `+7${digitsOnly}` : rawPhone
 
-  if (!name || digitsOnly.length < 10) {
+  if (!name || digitsOnly.length !== 10) {
     return jsonResponse({ ok: false, error: 'Valid name and phone are required' }, 422)
   }
 

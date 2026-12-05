@@ -250,3 +250,15 @@ input[type="range"].av-range::-moz-range-thumb {
 @media (prefers-reduced-motion: reduce) {
   .tap-me, .tap-me:hover, .tap-arrow { animation: none; }
 }
+
+/* ---------- gift offer popup ---------- */
+.offer-backdrop { animation: offer-fade .3s ease both; }
+.offer-pop { animation: offer-pop .5s cubic-bezier(.2,.9,.25,1.15) both; }
+@keyframes offer-fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes offer-pop {
+  from { opacity: 0; transform: translateY(40px) scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .offer-backdrop, .offer-pop { animation: none; }
+}
