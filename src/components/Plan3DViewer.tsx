@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { HOUSE11_ROOMS } from '../data/house11Rooms'
-import { mountHouse11, type HouseSceneApi, type Level, type WallMode } from '../three/house11Scene'
+import { PLAN_ROOMS, planHasMezzanine, type PlanId } from '../data/plans3d'
+import { mountPlan, type PlanSceneApi, type Level, type WallMode } from '../three/planScene'
+import { PLAN_GEOMETRY } from '../three/plans'
 import type { Lang } from '../utils/whatsapp'
 import type { RoomZone } from '../data/floorplans'
 
-interface House3DViewerProps {
+interface Plan3DViewerProps {
+  planId: PlanId
   lang: Lang
   selectedId: string | null
   onSelect: (id: string | null) => void
@@ -21,13 +23,15 @@ const PIN_RING: Record<RoomZone, string> = {
 }
 
 const L = {
-  ru: { all: 'Весь дом', f1: '1 этаж', f2: '2-й ярус', cut: 'Срез стен', full: 'Полные стены', top: 'Сверху', pins: 'Метки', hint: 'Вращайте пальцем или мышью · клик по комнате — подробности', webgl: 'Ваш браузер не поддерживает 3D. Посмотрите 2.5D-планировку.' },
-  kz: { all: 'Бүкіл үй', f1: '1 қабат', f2: '2-қабат', cut: 'Қабырға кесігі', full: 'Толық қабырға', top: 'Үстінен', pins: 'Белгілер', hint: 'Саусақпен не тінтуірмен айналдырыңыз · бөлмені басыңыз', webgl: 'Браузеріңіз 3D-ны қолдамайды. 2.5D жоспарын қараңыз.' },
+  ru: { all: 'Весь дом', f1: '1 этаж', f2: '2-й ярус', cut: 'Срез стен', full: 'Полные стены', top: 'Сверху', pins: 'Метки', hint: 'Вращайте мышью · клик по комнате — подробности', hintTouch: 'Ведите пальцем вбок — поворот, двумя пальцами — масштаб', webgl: 'Ваш браузер не поддерживает 3D. Посмотрите 2.5D-планировку.' },
+  kz: { all: 'Бүкіл үй', f1: '1 қабат', f2: '2-қабат', cut: 'Қабырға кесігі', full: 'Толық қабырға', top: 'Үстінен', pins: 'Белгілер', hint: 'Тінтуірмен айналдырыңыз · бөлмені басыңыз', hintTouch: 'Бұру үшін саусақты жанға жүргізіңіз, масштаб — екі саусақпен', webgl: 'Браузеріңіз 3D-ны қолдамайды. 2.5D жоспарын қараңыз.' },
 }
 
-export default function House3DViewer({ lang, selectedId, onSelect, large }: House3DViewerProps) {
+export default function Plan3DViewer({ planId, lang, selectedId, onSelect, large }: Plan3DViewerProps) {
+  const rooms = PLAN_ROOMS[planId]
+  const hasMezz = planHasMezzanine(planId)
   const stageRef = useRef<HTMLDivElement>(null)
-  const apiRef = useRef<HouseSceneApi | null>(null)
+  const apiRef = useRef<PlanSceneApi | null>(null)
   const pinRefs = useRef(new Map<string, HTMLButtonElement>())
   const onSelectRef = useRef(onSelect)
   onSelectRef.current = onSelect
@@ -37,13 +41,17 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
   const [pins, setPins] = useState(true)
   const [failed, setFailed] = useState(false)
   const tr = L[lang]
+  const coarse = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
 
   useEffect(() => {
     const el = stageRef.current
     if (!el) return
-    let api: HouseSceneApi
+    let api: PlanSceneApi
+    setLevel('all')
+    setWalls('cut')
+    setTop(false)
     try {
-      api = mountHouse11(el)
+      api = mountPlan(el, PLAN_GEOMETRY[planId], PLAN_ROOMS[planId])
     } catch {
       setFailed(true)
       return
@@ -62,7 +70,7 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
       api.dispose()
       apiRef.current = null
     }
-  }, [])
+  }, [planId])
 
   useEffect(() => { apiRef.current?.setLevel(level) }, [level])
   useEffect(() => { apiRef.current?.setWallMode(walls) }, [walls])
@@ -70,13 +78,13 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
     const api = apiRef.current
     if (!api) return
     api.select(selectedId, true)
-    const room = HOUSE11_ROOMS.find((r) => r.id === selectedId)
+    const room = rooms.find((r) => r.id === selectedId)
     if (room?.mezzanine && level === 'f1') setLevel('all')
     if (room && !room.mezzanine && level === 'f2') setLevel('all')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedId])
 
-  const selected = HOUSE11_ROOMS.find((r) => r.id === selectedId)
+  const selected = rooms.find((r) => r.id === selectedId)
 
   const pill = (active: boolean) =>
     `rounded-full px-2.5 sm:px-3 min-h-9 text-[11px] sm:text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
@@ -98,7 +106,7 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
       {/* room pins */}
       <div className="absolute inset-0 pointer-events-none">
         {pins &&
-          HOUSE11_ROOMS.map((r) => {
+          rooms.map((r) => {
             const on = r.id === selectedId
             return (
               <button
@@ -125,6 +133,7 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
 
       {/* controls */}
       <div className="absolute left-2 right-2 top-2 sm:left-3 sm:right-3 sm:top-3 flex gap-1.5 sm:gap-2 overflow-x-auto [scrollbar-width:none] sm:flex-wrap sm:overflow-visible sm:pointer-events-none">
+        {hasMezz && (
         <div className={group} role="group">
           {(['all', 'f1', 'f2'] as Level[]).map((l) => (
             <button key={l} type="button" aria-pressed={level === l} onClick={() => setLevel(l)} data-track={`house3d_level_${l}`} className={pill(level === l)}>
@@ -132,6 +141,7 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
             </button>
           ))}
         </div>
+        )}
         <div className={group} role="group">
           {(['cut', 'full'] as WallMode[]).map((w) => (
             <button key={w} type="button" aria-pressed={walls === w} onClick={() => setWalls(w)} data-track={`house3d_walls_${w}`} className={pill(walls === w)}>
@@ -156,7 +166,7 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
             ×
           </button>
           <div className="text-[11px] font-semibold text-[#D5B883]">
-            №{selected.id} · {selected.mezzanine ? tr.f2 : tr.f1}
+            №{selected.id}{hasMezz ? ` · ${selected.mezzanine ? tr.f2 : tr.f1}` : ''}
           </div>
           <div className="font-display text-lg text-[#F6F4EF] leading-tight pr-5">
             {lang === 'kz' ? selected.nameKz : selected.nameRu}
@@ -164,8 +174,8 @@ export default function House3DViewer({ lang, selectedId, onSelect, large }: Hou
           <p className="text-xs text-[#D4D0C8]/85 mt-1 leading-relaxed">{lang === 'kz' ? selected.descKz : selected.descRu}</p>
         </div>
       ) : (
-        <div className="pointer-events-none absolute bottom-3 left-3 hidden sm:block rounded-full bg-[#111513]/80 backdrop-blur-md border border-white/12 px-3 py-1 text-[10px] text-[#D8D4CC]">
-          {tr.hint}
+        <div className="pointer-events-none absolute bottom-3 left-3 right-3 sm:right-auto rounded-full bg-[#111513]/80 backdrop-blur-md border border-white/12 px-3 py-1 text-[10px] text-center sm:text-left text-[#D8D4CC]">
+          {coarse ? tr.hintTouch : tr.hint}
         </div>
       )}
     </div>

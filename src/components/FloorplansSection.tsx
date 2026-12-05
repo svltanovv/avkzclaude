@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Box, Calendar, Check, Eye, EyeOff, FileDown, Image as ImageIcon, Layers, Maximize2, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
 import { BOOKLET_FILENAME, BOOKLET_URL, buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
 import { WhatsAppIcon } from './WhatsAppIcon'
-import { HOUSE11_ROOMS } from '../data/house11Rooms'
+import { PLAN_ROOMS } from '../data/plans3d'
 
-const House3DViewer = lazy(() => import('./House3DViewer'))
+const Plan3DViewer = lazy(() => import('./Plan3DViewer'))
 
 interface FloorplansSectionProps {
   lang: Lang
@@ -28,7 +28,18 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   const [activeRoomId, setActiveRoomId] = useState<string | null>(null)
   const [showPins, setShowPins] = useState<boolean>(true)
   const [isLightboxOpen, setIsLightboxOpen] = useState<boolean>(false)
-  const [view, setView] = useState<'2d' | '3d'>('2d')
+  const [view, setView] = useState<'2d' | '3d'>('3d')
+  const sectionRef = useRef<HTMLElement>(null)
+  // load three.js only when the visitor gets close to the layouts
+  const [nearView, setNearView] = useState(false)
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || nearView) return
+    if (!('IntersectionObserver' in window)) { setNearView(true); return }
+    const io = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) setNearView(true) }, { rootMargin: '600px 0px' })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [nearView])
   const [room3d, setRoom3d] = useState<string | null>(null)
 
   const activePlan =
@@ -136,7 +147,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
   )
 
   return (
-    <section id="floorplans" className="py-16 sm:py-24 bg-[#141816] text-[#F6F4EF]">
+    <section ref={sectionRef} id="floorplans" className="py-16 sm:py-24 bg-[#141816] text-[#F6F4EF]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 sm:mb-10">
@@ -203,7 +214,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 <div className="flex items-center gap-2">
                   {has3d && (
                     <div className="flex rounded-full border border-[#C9A96E]/40 bg-white/[0.04] p-0.5" role="group" aria-label="2.5D / 3D">
-                      {(['2d', '3d'] as const).map((v) => (
+                      {(['3d', '2d'] as const).map((v) => (
                         <button
                           key={v}
                           type="button"
@@ -215,7 +226,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                           }`}
                         >
                           {v === '2d' ? <ImageIcon className="w-3.5 h-3.5" /> : <Box className="w-3.5 h-3.5" />}
-                          <span>{v === '2d' ? '2.5D' : t.floorplans.model3d}</span>
+                          <span>{v === '2d' ? t.floorplans.render25d : t.floorplans.model3d}</span>
                         </button>
                       ))}
                     </div>
@@ -261,7 +272,9 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                     </div>
                   }
                 >
-                  <House3DViewer lang={lang} selectedId={room3d} onSelect={setRoom3d} />
+                  {nearView && activePlan.model3d && (
+                    <Plan3DViewer planId={activePlan.model3d} lang={lang} selectedId={room3d} onSelect={setRoom3d} />
+                  )}
                 </Suspense>
               ) : (
                 renderPlanStage(false)
@@ -346,7 +359,7 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
                 </div>
                 {show3d ? (
                 <div className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs">
-                  {HOUSE11_ROOMS.map((room) => {
+                  {(activePlan.model3d ? PLAN_ROOMS[activePlan.model3d] : []).map((room) => {
                     const active = room3d === room.id
                     return (
                       <button
