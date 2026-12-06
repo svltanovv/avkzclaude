@@ -15,6 +15,7 @@ import alleyImg from '../assets/photos/park-alley.webp'
 import playgroundImg from '../assets/photos/playground.webp'
 import terraceImg from '../assets/photos/terrace-view.webp'
 import facadeImg from '../assets/photos/cottage-facade.webp'
+import { PriceLine } from './PriceLine'
 
 /*
   Short ad page at /landing (mobile first).
@@ -229,6 +230,7 @@ export function LandingPage() {
                     </button>
                   </div>
                 )}
+                <PriceLine t={t} />
                 <button
                   type="submit"
                   disabled={status === 'submitting'}

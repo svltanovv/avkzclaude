@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react'
 import { CheckCircle2, Gift, Send, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
+import { PriceLine } from './PriceLine'
 import type { Lang } from '../utils/site'
 import { leadAlreadySent, sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
@@ -197,6 +198,8 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
             {L.offerTitle}
           </div>
           <div className={`font-bold text-white leading-snug ${keyboard ? 'mt-1 text-base' : 'mt-1.5 text-lg sm:text-xl'}`}>{L.offerGift}</div>
+          {/* the price under the discount: stays with the keyboard open too, so it is always next to the button */}
+          <PriceLine t={t} dark className={keyboard ? 'mt-2 !py-1.5' : 'mt-3'} />
           {!keyboard && <p className="mt-2 text-sm text-[#DCE3DF]/85 leading-snug">{L.offerText}</p>}
         </div>
 

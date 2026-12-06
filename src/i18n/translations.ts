@@ -1,4 +1,9 @@
 import type { Lang } from '../utils/site'
+import { MIN_DOWN_PAYMENT, MORTGAGE_FIXED_PRICE, mlnNumber } from '../data/prices'
+
+// prices in the texts come from src/data/prices.ts; a no-break space keeps a number and "млн ₸" on one line
+const FROM_PRICE = `${mlnNumber(MORTGAGE_FIXED_PRICE)}\u00A0млн\u00A0₸`
+const FROM_DOWN = `${mlnNumber(MIN_DOWN_PAYMENT)}\u00A0млн\u00A0₸`
 
 export interface Translations {
   nav: {
@@ -192,6 +197,15 @@ export interface Translations {
     status: string
     substatus: string
     request: string
+  }
+  /**
+    The price line next to every form (hero, main form, popup, /landing), so that requests come from people
+    who can afford a cottage. Two halves: on a phone each goes on its own line; line = both joined with " · ".
+  */
+  price: {
+    from: string
+    installment: string
+    line: string
   }
   /** the short ad page /landing: the form is the only way to get in touch */
   landing: {
@@ -497,6 +511,11 @@ export const translations: Record<Lang, Translations> = {
       status: 'КГ Apple Village · Свободно 8 коттеджей',
       substatus: 'Рассрочка 0% от 30% ПВ · с. Туздыбастау',
       request: 'Оставить заявку',
+    },
+    price: {
+      from: `Коттеджи от\u00A0${FROM_PRICE}`,
+      installment: `рассрочка с первым взносом от\u00A0${FROM_DOWN}`,
+      line: `Коттеджи от\u00A0${FROM_PRICE} · рассрочка с первым взносом от\u00A0${FROM_DOWN}`,
     },
     landing: {
       formTitle: 'Консультация по коттеджам',
@@ -806,6 +825,11 @@ export const translations: Record<Lang, Translations> = {
       status: 'Apple Village · 8 бос коттедж бар',
       substatus: '30% ПВ-дан 0% бөліп төлеу · Тұздыбастау а.',
       request: 'Өтінім қалдыру',
+    },
+    price: {
+      from: `Коттедждер ${FROM_PRICE}-ден\u00A0бастап`,
+      installment: `бөліп төлеу, бастапқы жарна ${FROM_DOWN}-ден\u00A0бастап`,
+      line: `Коттедждер ${FROM_PRICE}-ден\u00A0бастап · бөліп төлеу, бастапқы жарна ${FROM_DOWN}-ден\u00A0бастап`,
     },
     landing: {
       formTitle: 'Коттедждер бойынша кеңес',

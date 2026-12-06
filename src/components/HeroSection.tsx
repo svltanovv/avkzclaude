@@ -1,5 +1,6 @@
 import { ArrowDownRight, Calendar, FileDown, ShieldCheck } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
+import { PriceLine } from './PriceLine'
 import { BOOKLET_FILENAME, BOOKLET_URL } from '../utils/site'
 import parkAlleyImg from '../assets/photos/park-alley.webp'
 import poolMountainsImg from '../assets/photos/pool-mountains.webp'
@@ -48,6 +49,9 @@ export function HeroSection({ t, onBookViewingClick }: HeroSectionProps) {
               {t.hero.subtitle}
             </p>
 
+            {/* the price right above the main button: requests from people who can afford it */}
+            <PriceLine t={t} dark oneLineFromSm className="w-fit max-w-full" />
+
             {/* Primary Actions */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <a
@@ -63,7 +67,8 @@ export function HeroSection({ t, onBookViewingClick }: HeroSectionProps) {
                 type="button"
                 onClick={() => onBookViewingClick('hero_book_viewing')}
                 data-track="hero_book_viewing"
-                className="btn-cta btn-pulse inline-flex items-center justify-center gap-2 rounded-full text-sm px-7 py-3.5 cursor-pointer"
+                // on a phone the main button goes first, right under the price line
+                className="order-first sm:order-none btn-cta btn-pulse inline-flex items-center justify-center gap-2 rounded-full text-sm px-7 py-3.5 cursor-pointer"
               >
                 <Calendar className="w-4 h-4" />
                 <span>{t.hero.ctaViewing}</span>

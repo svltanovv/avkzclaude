@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Calculator, Calendar, CheckCircle2, Home } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import type { Lang } from '../utils/site'
+import { BASE_LIST_PRICE, MORTGAGE_FIXED_PRICE } from '../data/prices'
 
 interface CalculatorSectionProps {
   lang: Lang
@@ -16,8 +17,6 @@ const INSTALLMENT_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70, 100]
 const MORTGAGE_DP_OPTIONS: DownPaymentOption[] = [30, 50, 70]
 const FREQUENCY_OPTIONS: PaymentFrequency[] = [1, 2, 3]
 
-const BASE_LIST_PRICE = 120_000_000
-const MORTGAGE_FIXED_PRICE = 110_000_000
 
 const FIXED_PRICE_BY_DP: Record<DownPaymentOption, number> = {
   30: 120_000_000,

@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { CheckCircle2, ExternalLink, Gift, MapPin, Send } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
+import { PriceLine } from './PriceLine'
 import { trackEvent } from '../utils/tracking'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
@@ -282,6 +283,8 @@ export function LocationAndFormSection({
                     <p>{t.location.errorDesc}</p>
                   </div>
                 )}
+
+                <PriceLine t={t} />
 
                 <button
                   type="submit"
