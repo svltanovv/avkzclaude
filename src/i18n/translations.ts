@@ -156,10 +156,11 @@ export interface Translations {
     commentPlaceholder: string
     submitBtn: string
     submittingBtn: string
-    privacyNote: string
     phoneHint: string
     phoneInvalid: string
     consentLabel: string
+    /** the word in brackets after consentLabel, a link to /privacy */
+    consentLink: string
     consentRequired: string
     offerBadge: string
     offerTitle: string
@@ -179,6 +180,11 @@ export interface Translations {
     downloadPdf: string
     rights: string
     disclaimer: string
+    privacyLink: string
+  }
+  /** the /privacy page (the policy text itself is in src/data/privacyPolicy.ts) */
+  privacy: {
+    backHome: string
   }
   floatingWa: {
     label: string
@@ -465,10 +471,10 @@ export const translations: Record<Lang, Translations> = {
       commentPlaceholder: 'Например: интересует рассрочка 0%, хочу приехать в субботу в 14:00',
       submitBtn: 'Записаться на просмотр',
       submittingBtn: 'Отправляем заявку...',
-      privacyNote: 'Нажимая кнопку, вы соглашаетесь на обработку контактных данных для связи отделом продаж QZNA Development.',
       phoneHint: 'Код +7 уже стоит — просто наберите номер, восьмёрка не нужна',
       phoneInvalid: 'Проверьте номер: нужно 10 цифр после +7',
       consentLabel: 'Согласен на обработку персональных данных',
+      consentLink: 'политика',
       consentRequired: 'Отметьте согласие, чтобы отправить заявку',
       offerBadge: 'Только при заявке с сайта',
       offerTitle: 'Скидка 10 000 000 ₸',
@@ -488,6 +494,10 @@ export const translations: Record<Lang, Translations> = {
       downloadPdf: 'Скачать буклет (PDF)',
       rights: 'QZNA Development · КГ Apple Village',
       disclaimer: 'Информация на сайте носит ознакомительный характер и не является публичной офертой.',
+      privacyLink: 'Политика обработки персональных данных',
+    },
+    privacy: {
+      backHome: 'На главную',
     },
     floatingWa: {
       label: 'WhatsApp',
@@ -778,10 +788,10 @@ export const translations: Record<Lang, Translations> = {
       commentPlaceholder: 'Мысалы: 0% бөліп төлеу қызықтырады, сенбі күні 14:00-де келгім келеді',
       submitBtn: 'Көруге жазылу',
       submittingBtn: 'Өтінім жіберілуде...',
-      privacyNote: 'Түймені басу арқылы QZNA Development сату бөлімімен байланыс үшін деректерді өңдеуге келісесіз.',
       phoneHint: '+7 коды тұр — нөмірді тере беріңіз, 8 керек емес',
       phoneInvalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 сан болуы керек',
-      consentLabel: 'Жеке деректерді өңдеуге келісемін',
+      consentLabel: 'Дербес деректерді өңдеуге келісемін',
+      consentLink: 'саясат',
       consentRequired: 'Өтінімді жіберу үшін келісімді белгілеңіз',
       offerBadge: 'Тек сайттағы өтінім бойынша',
       offerTitle: '10 000 000 ₸ жеңілдік',
@@ -801,6 +811,10 @@ export const translations: Record<Lang, Translations> = {
       downloadPdf: 'Буклетті жүктеу (PDF)',
       rights: 'QZNA Development · КГ Apple Village',
       disclaimer: 'Сайттағы ақпарат таныстыру сипатында берілген және жария оферта болып табылмайды.',
+      privacyLink: 'Дербес деректерді өңдеу саясаты',
+    },
+    privacy: {
+      backHome: 'Басты бетке',
     },
     floatingWa: {
       label: 'WhatsApp',

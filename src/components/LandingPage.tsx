@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { CheckCircle2, Flame, Home, MapPin, Percent, RotateCcw, Send, ShieldCheck, Waves } from 'lucide-react'
 import { translations } from '../i18n/translations'
-import type { Lang } from '../utils/whatsapp'
+import { PRIVACY_PATH, useLang } from '../utils/lang'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
 import { trackEvent, trackPixel } from '../utils/tracking'
@@ -39,7 +39,7 @@ function oncePerVisit(key: string): boolean {
 }
 
 export function LandingPage() {
-  const [lang, setLang] = useState<Lang>('ru')
+  const [lang, setLang] = useLang()
   const t = translations[lang]
   const L = t.landing
 
@@ -55,10 +55,6 @@ export function LandingPage() {
   const sending = useRef(false)
   const leadSent = useRef(false)
   const formRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru'
-  }, [lang])
 
   // keep the ad page out of search results
   useEffect(() => {
@@ -221,6 +217,7 @@ export function LandingPage() {
                   onChange={(c) => { setConsent(c); if (c) setConsentBad(false) }}
                   invalid={consentBad}
                   label={t.location.consentLabel}
+                  linkText={t.location.consentLink}
                   error={t.location.consentRequired}
                 />
                 {status === 'error' && (
@@ -293,7 +290,13 @@ export function LandingPage() {
         </div>
       </section>
 
-      <footer className="max-w-xl mx-auto px-4 pt-8 text-[11px] text-[#7D807C]">{L.footer}</footer>
+      <footer className="max-w-xl mx-auto px-4 pt-8 text-[11px] text-[#7D807C] space-y-1.5">
+        <div>{L.footer}</div>
+        {/* the policy document, not a way to get in touch */}
+        <a href={PRIVACY_PATH} target="_blank" rel="noopener" data-track="landing_privacy_link" className="underline underline-offset-2 hover:text-[#1B332A]">
+          {t.footer.privacyLink}
+        </a>
+      </footer>
 
       {/* the one fixed button: back to the form, not a way to contact */}
       {status !== 'success' && (

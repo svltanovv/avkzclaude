@@ -10,6 +10,7 @@ import {
 } from '../utils/whatsapp'
 import logoWhiteHorizontal from '../assets/logos/av-logo-horizontal-white.svg'
 import { WhatsAppIcon } from './WhatsAppIcon'
+import { PRIVACY_PATH } from '../utils/lang'
 
 interface FooterProps {
   lang: Lang
@@ -83,7 +84,12 @@ export function Footer({ lang, t }: FooterProps) {
           <div>
             © {new Date().getFullYear()} {t.footer.rights} · applevillage.kz
           </div>
-          <div>{t.footer.disclaimer}</div>
+          <div className="space-y-1.5 sm:text-right">
+            <div>{t.footer.disclaimer}</div>
+            <a href={PRIVACY_PATH} target="_blank" rel="noopener" data-track="footer_privacy_link" className="underline underline-offset-2 hover:text-[#E4DFD5]">
+              {t.footer.privacyLink}
+            </a>
+          </div>
         </div>
       </div>
     </footer>

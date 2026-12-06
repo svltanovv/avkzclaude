@@ -300,6 +300,7 @@ export function LocationAndFormSection({
                   }}
                   invalid={consentBad}
                   label={t.location.consentLabel}
+                  linkText={t.location.consentLink}
                   error={t.location.consentRequired}
                 />
 
@@ -330,10 +331,6 @@ export function LocationAndFormSection({
                     {status === 'submitting' ? t.location.submittingBtn : t.location.submitBtn}
                   </span>
                 </button>
-
-                <p className="text-[11px] text-[#7D807C] leading-relaxed">
-                  {t.location.privacyNote}
-                </p>
               </form>
             )}
           </div>

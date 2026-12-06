@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { translations } from './i18n/translations'
-import type { Lang } from './utils/whatsapp'
+import { useLang } from './utils/lang'
 import { Header } from './components/Header'
 import { HeroSection } from './components/HeroSection'
 import { InfrastructureSection } from './components/InfrastructureSection'
@@ -16,7 +16,11 @@ import { useScrollReveal } from './hooks/useScrollReveal'
 // the short ad page /landing is its own chunk, so the main site does not load it
 const LandingPage = lazy(() => import('./components/LandingPage').then((m) => ({ default: m.LandingPage })))
 
+// the personal data policy /privacy, also its own chunk
+const PrivacyPage = lazy(() => import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage })))
+
 const isLandingPath = () => /^\/landing\/?$/.test(window.location.pathname)
+const isPrivacyPath = () => /^\/privacy\/?$/.test(window.location.pathname)
 
 export default function App() {
   if (isLandingPath()) {
@@ -26,20 +30,23 @@ export default function App() {
       </Suspense>
     )
   }
+  if (isPrivacyPath()) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#F6F4EF]" />}>
+        <PrivacyPage />
+      </Suspense>
+    )
+  }
   return <MainSite />
 }
 
 function MainSite() {
-  const [lang, setLang] = useState<Lang>('ru')
+  const [lang, setLang] = useLang()
   const [prefilledComment, setPrefilledComment] = useState<string>('')
   const [buttonContext, setButtonContext] = useState<string>('viewing_form_direct')
 
   const t = translations[lang]
   useScrollReveal()
-
-  useEffect(() => {
-    document.documentElement.lang = lang === 'kz' ? 'kk' : 'ru'
-  }, [lang])
 
   const scrollToViewingForm = (context: string) => {
     setButtonContext(context)

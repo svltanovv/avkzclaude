@@ -213,6 +213,7 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
                 onChange={(c) => { setConsent(c); if (c) setConsentBad(false) }}
                 invalid={consentBad}
                 label={L.consentLabel}
+                linkText={L.consentLink}
                 error={L.consentRequired}
               />
 
@@ -227,7 +228,6 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
                 <Send className="w-4 h-4" />
                 {status === 'submitting' ? L.submittingBtn : L.offerCta}
               </button>
-              <p className="text-[10px] text-white/45 leading-relaxed">{L.privacyNote}</p>
             </form>
           )}
         </div>
