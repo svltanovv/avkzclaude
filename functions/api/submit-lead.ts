@@ -1,4 +1,33 @@
-import type { Context } from '@netlify/functions'
+/*
+  Cloudflare Pages Function: POST /api/submit-lead
+  Takes a lead from the site forms and creates it in amoCRM (REST API v4).
+  Without AMOCRM_SUBDOMAIN / AMOCRM_ACCESS_TOKEN it runs in dry-run mode: the lead is accepted
+  and only written to the function log (Cloudflare dashboard → Pages → Functions → logs).
+  Secrets are set in the Cloudflare dashboard (Settings → Variables and Secrets), never in wrangler.toml.
+*/
+
+interface Env {
+  AMOCRM_SUBDOMAIN?: string
+  AMOCRM_ACCESS_TOKEN?: string
+  AMOCRM_PIPELINE_ID?: string
+  AMOCRM_STATUS_ID?: string
+  // optional amoCRM custom field IDs
+  AMOCRM_CF_UTM_SOURCE?: string
+  AMOCRM_CF_UTM_MEDIUM?: string
+  AMOCRM_CF_UTM_CAMPAIGN?: string
+  AMOCRM_CF_UTM_CONTENT?: string
+  AMOCRM_CF_UTM_TERM?: string
+  AMOCRM_CF_YM_CLIENT_ID?: string
+  AMOCRM_CF_GA_CLIENT_ID?: string
+  AMOCRM_CF_LOT_ID?: string
+  AMOCRM_CF_BUTTON_CONTEXT?: string
+}
+
+/** the part of Cloudflare's EventContext this function uses (no @cloudflare/workers-types needed) */
+interface PagesContext {
+  request: Request
+  env: Env
+}
 
 interface LeadRequestPayload {
   name?: string
@@ -30,8 +59,8 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   })
 }
 
-function buildCustomFields(payload: LeadRequestPayload) {
-  const mapping: Array<[string, string | undefined]> = [
+function buildCustomFields(payload: LeadRequestPayload, env: Env) {
+  const mapping: Array<[keyof Env, string | undefined]> = [
     ['AMOCRM_CF_UTM_SOURCE', payload.utm?.utm_source],
     ['AMOCRM_CF_UTM_MEDIUM', payload.utm?.utm_medium],
     ['AMOCRM_CF_UTM_CAMPAIGN', payload.utm?.utm_campaign],
@@ -46,7 +75,7 @@ function buildCustomFields(payload: LeadRequestPayload) {
   const fields: Array<{ field_id: number; values: Array<{ value: string }> }> = []
 
   for (const [envKey, value] of mapping) {
-    const fieldIdRaw = Netlify.env.get(envKey)
+    const fieldIdRaw = env[envKey]
     if (fieldIdRaw && /^\d+$/.test(fieldIdRaw) && value) {
       fields.push({
         field_id: Number(fieldIdRaw),
@@ -58,14 +87,14 @@ function buildCustomFields(payload: LeadRequestPayload) {
   return fields
 }
 
-export default async (req: Request, context: Context): Promise<Response> => {
-  if (req.method !== 'POST') {
+export const onRequest = async ({ request, env }: PagesContext): Promise<Response> => {
+  if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405)
   }
 
   let payload: LeadRequestPayload
   try {
-    payload = (await req.json()) as LeadRequestPayload
+    payload = (await request.json()) as LeadRequestPayload
   } catch {
     return jsonResponse({ ok: false, error: 'Invalid JSON payload' }, 400)
   }
@@ -86,10 +115,11 @@ export default async (req: Request, context: Context): Promise<Response> => {
     return jsonResponse({ ok: false, error: 'Valid name and phone are required' }, 422)
   }
 
-  const subdomain = Netlify.env.get('AMOCRM_SUBDOMAIN')
-  const accessToken = Netlify.env.get('AMOCRM_ACCESS_TOKEN')
-  const pipelineIdRaw = Netlify.env.get('AMOCRM_PIPELINE_ID')
-  const statusIdRaw = Netlify.env.get('AMOCRM_STATUS_ID')
+  const subdomain = env.AMOCRM_SUBDOMAIN
+  const accessToken = env.AMOCRM_ACCESS_TOKEN
+  const pipelineIdRaw = env.AMOCRM_PIPELINE_ID
+  const statusIdRaw = env.AMOCRM_STATUS_ID
+  const ip = request.headers.get('CF-Connecting-IP')
 
   const leadName = payload.lotId
     ? `Apple Village — Заявка (${payload.lotId}) — ${name}`
@@ -111,10 +141,10 @@ export default async (req: Request, context: Context): Promise<Response> => {
     payload.clientIds?.ymClientId ? `Yandex Metrika ClientID: ${payload.clientIds.ymClientId}` : null,
     payload.clientIds?.gaClientId ? `GA4 ClientID: ${payload.clientIds.gaClientId}` : null,
     payload.pageUrl ? `Страница: ${payload.pageUrl}` : null,
-    context.ip ? `IP: ${context.ip}` : null,
+    ip ? `IP: ${ip}` : null,
   ].filter(Boolean)
 
-  // MVP fallback when amoCRM credentials have not yet been configured in Netlify Env Vars
+  // MVP fallback when amoCRM credentials have not yet been configured in Cloudflare
   if (!subdomain || !accessToken) {
     console.log('[submit-lead][dry-run] amoCRM credentials not configured yet:', {
       leadName,
@@ -127,12 +157,12 @@ export default async (req: Request, context: Context): Promise<Response> => {
     return jsonResponse({
       ok: true,
       mode: 'dry-run',
-      message: 'Lead accepted (configure AMOCRM_SUBDOMAIN and AMOCRM_ACCESS_TOKEN in Netlify to forward to amoCRM v4)',
+      message: 'Lead accepted (configure AMOCRM_SUBDOMAIN and AMOCRM_ACCESS_TOKEN in Cloudflare Pages to forward to amoCRM v4)',
     })
   }
 
   const baseUrl = `https://${subdomain.replace(/^https?:\/\//, '').replace(/\.amocrm\..*$/, '')}.amocrm.ru`
-  const customFields = buildCustomFields(payload)
+  const customFields = buildCustomFields(payload, env)
 
   const complexLeadBody: Array<Record<string, unknown>> = [
     {

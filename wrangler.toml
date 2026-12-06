@@ -1,0 +1,18 @@
+# Cloudflare Pages: static site from dist/ + Pages Functions from functions/
+# (functions/api/submit-lead.ts → POST /api/submit-lead).
+#
+# Build settings in the Cloudflare dashboard (Pages → project → Settings → Build):
+#   build command:          npm run build
+#   build output directory: dist
+#   environment variable:   NODE_VERSION = 20 (or newer)
+#
+# Secrets are NOT stored here. Set them in the dashboard (Settings → Variables and Secrets)
+# or with `npx wrangler pages secret put <NAME> --project-name avkzclaude`:
+#   AMOCRM_SUBDOMAIN, AMOCRM_ACCESS_TOKEN           — without these the lead function runs in dry-run mode
+#   AMOCRM_PIPELINE_ID, AMOCRM_STATUS_ID            — optional: pipeline and stage for new leads
+#   AMOCRM_CF_*                                     — optional amoCRM custom field IDs (see .env.example)
+#   VITE_YM_ID, VITE_GA_ID                          — analytics, needed at build time (build variables)
+
+name = "avkzclaude"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"

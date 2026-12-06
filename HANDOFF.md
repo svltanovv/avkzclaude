@@ -1,6 +1,8 @@
 # Передача проекта — КГ Apple Village (лендинг)
 
 Отчёт о работе с момента слияния ветки `3d-plans` в `main` (это был fast-forward до коммита `e0f13ee`) по 6 декабря 2026.
+> **Ветка `cloudflare-pages`:** функция заявок перенесена с Netlify на Cloudflare Pages Functions (раздел 2а). В `main` пока остаётся вариант для Netlify. Деплоя на Cloudflare ещё не было.
+
 Правила проекта — в `CLAUDE.md` (площадь домов только 157 м² + терраса 32 м², тексты RU и KZ, и т. д.), их нужно соблюдать.
 
 ## 1. Что сделано, по коммитам
@@ -45,7 +47,16 @@
 - `LocationAndFormSection` — баннер с подарком над формой, новое поле телефона с подсказкой.
 - `FloorplansSection` — у 3D-модели оставлены только название, три карточки (157 м² + терраса 32 м², спальни, санузлы), примечание о чертежах и кнопки WhatsApp / «Записаться на просмотр». Убраны описание, список преимуществ, экспликация помещений, легенда с цветными точками, подсказка «наведите на номер», кнопка PDF.
 
-### В этом коммите (с этим файлом)
+### Ветка `cloudflare-pages` — переезд функции заявок на Cloudflare Pages
+- `netlify/functions/submit-lead.mts` → **`functions/api/submit-lead.ts`** (перемещён через `git mv`, история сохранена). Теперь это Pages Function `POST /api/submit-lead`: экспорт `onRequest({ request, env })`, переменные берутся из `env` вместо `Netlify.env.get`, IP — из заголовка `CF-Connecting-IP` вместо `context.ip`. Вся логика без изменений: 405 не на POST, 400 на битый JSON, honeypot `website` (молча «ok»), нормализация телефона к `+7XXXXXXXXXX` и 422 без имени или 10 цифр, dry-run без `AMOCRM_SUBDOMAIN`/`AMOCRM_ACCESS_TOKEN`, создание сделки через `/api/v4/leads/complex` + примечание, пользовательские поля `AMOCRM_CF_*`. Типы Cloudflare описаны прямо в файле — новых зависимостей нет.
+- `src/utils/lead.ts` — формы отправляют на `/api/submit-lead` вместо `/.netlify/functions/submit-lead`.
+- `wrangler.toml` — проект `avkzclaude`, `pages_build_output_dir = "dist"`, `compatibility_date`; в комментариях — настройки сборки и список секретов (значений там нет).
+- `public/_headers` — те же заголовки кэша, что в `netlify.toml` (`/assets/*` на год, PDF).
+- `.gitignore` — `.dev.vars` (локальные секреты wrangler) и `.wrangler/`.
+- `README.md`, `.env.example` — хостинг и переменные описаны для Cloudflare.
+- `netlify.toml` и пакет `@netlify/functions` в `devDependencies` не трогал — на Cloudflare они не мешают; удалить, когда от Netlify откажутся окончательно.
+
+### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
 
@@ -65,11 +76,20 @@
   Сейчас опубликован деплой коммита `05c1090`.
 - **Аккаунт исчерпал кредиты**: Netlify отвечает `Account credit usage exceeded - new deploys are blocked until credits are added`. Коммиты `56da67a` и новее на Netlify не выложены.
 
+## 2а. Cloudflare Pages (ветка `cloudflare-pages`, ещё не развёрнуто)
+
+- Проект в Cloudflare **ещё не создан**, деплоя не было.
+- Чтобы развернуть: Cloudflare → Workers & Pages → Create → Pages → подключить репозиторий `svltanovv/avkzclaude`, ветка (`cloudflare-pages` или `main` после слияния), build command `npm run build`, output `dist`, переменная сборки `NODE_VERSION=20`. Папку `functions/` Cloudflare подхватит сам.
+- Секреты (Settings → Variables and Secrets): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Для аналитики — переменные сборки `VITE_YM_ID`, `VITE_GA_ID`.
+- SPA: в `dist` нет `404.html`, поэтому Cloudflare Pages сам отдаёт `index.html` на любые пути (аналог редиректа из `netlify.toml`).
+- Логи dry-run-заявок: Cloudflare → проект → Deployments → нужный деплой → Functions → Real-time logs.
+- Проверено локально (6.12.2026): функцию вызывали напрямую тестовыми запросами с подменённым `fetch` — 405, 400, honeypot, 422 (короткий номер, пустое имя), dry-run («8 707 123 45 67» → `+77071234567`), режим amoCRM (сделка + примечание с IP, воронка, этап, поле UTM). Строгая проверка типов файла (`tsc --strict`) проходит, `npm run build` проходит. В настоящем рантайме Cloudflare (`wrangler pages dev`) не запускал — wrangler не установлен.
+
 ## 3. GitHub Pages (временное превью)
 
 - **https://svltanovv.github.io/avkzclaude/** — ветка `gh-pages`, в ней только собранный сайт (коммит `3a7ee32`).
 - Собирается отдельно с `base=/avkzclaude/` в папку `dist-gh` (см. команды ниже).
-- **Форма заявки на Pages не работает**: функция `/.netlify/functions/submit-lead` есть только на Netlify. Посетитель увидит ошибку и кнопку WhatsApp.
+- **Форма заявки на Pages не работает**: на GitHub Pages нет серверных функций (ни Netlify, ни Cloudflare). Посетитель увидит ошибку и кнопку WhatsApp.
 
 ## 4. Что не работает или не доделано
 
@@ -83,6 +103,8 @@
 8. Скрипт, генерирующий `locationMapData.ts` из OpenStreetMap, не сохранён в репозитории.
 9. Сборка предупреждает о чанке > 500 КБ (three.js уже грузится лениво, основной бандл можно ещё дробить).
 10. Ветка `3d-plans` на GitHub осталась, хотя уже слита.
+11. Cloudflare Pages: проект не создан, секреты не заданы, функция не проверена в настоящем рантайме Cloudflare (только локальный вызов). После развёртывания отправить одну тестовую заявку и проверить логи / amoCRM.
+12. В ветке `cloudflare-pages` функции Netlify больше нет: если собрать эту ветку на Netlify, форма перестанет работать. До слияния в `main` Netlify продолжает собирать `main` со старой функцией.
 
 ## 5. Решения: что просил заказчик и что решено самостоятельно
 
@@ -105,6 +127,8 @@
 - Карта по данным OpenStreetMap (а не рисованная схема), точка городка по 2GIS; на телефоне подписи дорог скрыты (их заменяет нумерованный список); метка детсада у самого пина скрыта, чтобы не перекрывалась.
 - Стиль кнопок (золотой градиент, блик, пульс, бегущая рамка), анимации, порядок фото на орбите и тайминги (3,4 с авто, 9 с задержка после нажатия).
 - Сообщение WhatsApp/ошибка формы на Pages оставлены как есть.
+- Перенос на Cloudflare (по просьбе заказчика): путь `functions/api/submit-lead.ts`, `wrangler.toml`, работа в ветке `cloudflare-pages` без деплоя и без пуша в `main`.
+- Решено самостоятельно при переносе: старый Netlify-файл перемещён, а не скопирован; типы Cloudflare описаны в файле вместо пакета `@cloudflare/workers-types`; добавлены `public/_headers` и игнор `.dev.vars`/`.wrangler/`; `netlify.toml` оставлен.
 - Деплой на Pages через отдельную ветку `gh-pages` (без пуша `main`, чтобы не запускать автосборку Netlify) — до этого запроса `main` на GitHub не отправлялся.
 
 ## 6. Как запустить
@@ -127,11 +151,26 @@ cd dist-gh && git init -b gh-pages && git add -A && git commit -m "deploy" \
   && git push -f https://github.com/svltanovv/avkzclaude.git gh-pages:gh-pages && rm -rf .git
 ```
 
-Деплой на Netlify с локальной сборки (после пополнения кредитов):
+Проверка функции заявок в рантайме Cloudflare локально (скачает wrangler):
+
+```bash
+npm run build
+npx wrangler pages dev dist      # сайт + /api/submit-lead на http://localhost:8788
+# секреты для локального теста — в файл .dev.vars (он в .gitignore): AMOCRM_SUBDOMAIN=… и т. д.
+```
+
+Деплой на Cloudflare Pages вручную, без подключения репозитория (после создания проекта):
+
+```bash
+npm run build
+npx wrangler pages deploy dist --project-name avkzclaude
+```
+
+Деплой на Netlify с локальной сборки (только для `main`, после пополнения кредитов):
 
 ```bash
 npm run build
 netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --message "описание"
 ```
 
-Для локальной проверки функции заявок: `netlify dev` (без `AMOCRM_*` в `.env` работает dry-run).
+В `main` (вариант для Netlify) функцию заявок можно проверить локально через `netlify dev` (без `AMOCRM_*` в `.env` работает dry-run); в ветке `cloudflare-pages` — через `npx wrangler pages dev dist` (см. выше).

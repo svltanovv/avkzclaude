@@ -20,3 +20,7 @@ npm-debug.log*
 /photos/
 /Буклет AV.pdf
 dist-gh
+
+# Cloudflare wrangler: local secrets and cache
+.dev.vars
+.wrangler/

@@ -18,7 +18,7 @@ export const leadAlreadySent = () => {
   try { return localStorage.getItem(SENT_KEY) === '1' } catch { return false }
 }
 
-/** sends a lead to the Netlify function (and on to amoCRM); true when it was accepted */
+/** sends a lead to the Cloudflare Pages Function functions/api/submit-lead.ts (and on to amoCRM); true when it was accepted */
 export async function sendLead(input: LeadInput): Promise<boolean> {
   const payload = {
     name: input.name.trim(),
@@ -33,7 +33,7 @@ export async function sendLead(input: LeadInput): Promise<boolean> {
     clientIds: getClientIds(),
   }
   try {
-    const response = await fetch('/.netlify/functions/submit-lead', {
+    const response = await fetch('/api/submit-lead', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
