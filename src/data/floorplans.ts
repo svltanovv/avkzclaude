@@ -1,7 +1,7 @@
-import planHammamImg from '../assets/floorplans/plan-hammam.jpg'
-import planSecondFloorImg from '../assets/floorplans/plan-second-floor.jpg'
-import planGrandDiningImg from '../assets/floorplans/plan-grand-dining.jpg'
-import planFourBedroomsImg from '../assets/floorplans/plan-four-bedrooms.jpg'
+import planHammamImg from '../assets/floorplans/plan-hammam.webp'
+import planSecondFloorImg from '../assets/floorplans/plan-second-floor.webp'
+import planGrandDiningImg from '../assets/floorplans/plan-grand-dining.webp'
+import planFourBedroomsImg from '../assets/floorplans/plan-four-bedrooms.webp'
 import type { PlanId } from './plans3d'
 
 export type RoomZone = 'living' | 'bedroom' | 'wet' | 'utility' | 'terrace' | 'mezzanine'

@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Check, ChevronRight, Flame, Hammer, Trees } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import terraceViewImg from '../assets/photos/terrace-view.jpg'
-import cottageFacadeImg from '../assets/photos/cottage-facade.jpg'
-import bbqZoneImg from '../assets/photos/bbq-zone.jpg'
-import landscapingImg from '../assets/photos/landscaping-irrigation.jpg'
-import courtyardWindowImg from '../assets/photos/courtyard-window.jpg'
-import villageAerialImg from '../assets/photos/village-aerial.jpg'
+import terraceViewImg from '../assets/photos/terrace-view.webp'
+import cottageFacadeImg from '../assets/photos/cottage-facade.webp'
+import bbqZoneImg from '../assets/photos/bbq-zone.webp'
+import landscapingImg from '../assets/photos/landscaping-irrigation.webp'
+import courtyardWindowImg from '../assets/photos/courtyard-window.webp'
+import villageAerialImg from '../assets/photos/village-aerial.webp'
 
 interface ConstructiveSectionProps {
   lang: 'ru' | 'kz'
