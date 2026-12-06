@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { translations } from './i18n/translations'
-import type { Lot } from './services/lotsService'
 import type { Lang } from './utils/whatsapp'
 import { Header } from './components/Header'
 import { HeroSection } from './components/HeroSection'
@@ -16,7 +15,6 @@ import { useScrollReveal } from './hooks/useScrollReveal'
 
 export default function App() {
   const [lang, setLang] = useState<Lang>('ru')
-  const [selectedLot, setSelectedLot] = useState<Lot | null>(null)
   const [prefilledComment, setPrefilledComment] = useState<string>('')
   const [buttonContext, setButtonContext] = useState<string>('viewing_form_direct')
 
@@ -60,8 +58,6 @@ export default function App() {
         <LocationAndFormSection
           lang={lang}
           t={t}
-          selectedLot={selectedLot}
-          onClearLot={() => setSelectedLot(null)}
           prefilledComment={prefilledComment}
           buttonContext={buttonContext}
         />

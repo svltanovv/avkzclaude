@@ -6,7 +6,6 @@ export interface LeadInput {
   /** the 10 national digits */
   phoneDigits: string
   comment?: string
-  lotId?: string
   buttonContext: string
   lang: string
   website?: string // honeypot
@@ -24,7 +23,6 @@ export async function sendLead(input: LeadInput): Promise<boolean> {
     name: input.name.trim(),
     phone: toE164(input.phoneDigits),
     comment: (input.comment ?? '').trim(),
-    lotId: input.lotId ?? '',
     buttonContext: input.buttonContext,
     lang: input.lang,
     pageUrl: window.location.href,

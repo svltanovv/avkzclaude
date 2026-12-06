@@ -17,5 +17,4 @@ npm run dev
 ## Переменные окружения (Cloudflare Pages → Settings → Variables and Secrets)
 См. полный список в [.env.example](./.env.example):
 - `VITE_YM_ID`, `VITE_GA_ID` — счётчики Яндекс.Метрики и GA4
-- `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — живые статусы 39 участков из таблицы `public.lots`
 - `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID` — интеграция `functions/api/submit-lead.ts` с amoCRM REST API v4 (секреты; без первых двух — режим dry-run)
