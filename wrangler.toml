@@ -1,19 +1,30 @@
-# Cloudflare Pages: static site from dist/ + Pages Functions from functions/
-# (functions/api/submit-lead.ts → POST /api/submit-lead).
+# Cloudflare Worker with static assets: the built site from dist/ + the lead handler in worker/index.ts
+# (POST /api/submit-lead → amoCRM). Only /api/* runs the Worker first; every other path is served
+# from dist/ directly, unknown paths fall back to index.html (SPA), so /landing works too.
+# public/_headers and public/_redirects are copied into dist/ and applied by the assets.
 #
-# Build settings in the Cloudflare dashboard (Pages → project → Settings → Build):
-#   build command:          npm run build
-#   build output directory: dist
-#   environment variable:   NODE_VERSION = 20 (or newer)
+# Build settings in the Cloudflare dashboard (Workers & Pages → avkzclaude → Settings → Build):
+#   build command:   npm run build
+#   deploy command:  npx wrangler deploy
 #
-# Secrets are NOT stored here. Set them in the dashboard (Settings → Variables and Secrets)
-# or with `npx wrangler pages secret put <NAME> --project-name avkzclaude`:
-#   AMOCRM_SUBDOMAIN, AMOCRM_ACCESS_TOKEN           — without these the lead function runs in dry-run mode
-#   AMOCRM_PIPELINE_ID, AMOCRM_STATUS_ID            — optional: pipeline and stage for new leads
-#   AMOCRM_CF_*                                     — optional amoCRM custom field IDs (see .env.example)
-#   VITE_YM_ID, VITE_GA_ID                          — analytics, needed at build time (build variables)
-#   VITE_FB_PIXEL_ID, VITE_FLATRIS_CID              — Meta Pixel and Flatris widget, also build variables
+# Build variables (Settings → Build → Variables) — baked into the site at build time, rebuild after a change:
+#   NODE_VERSION = 20 (or newer)
+#   VITE_YM_ID, VITE_GA_ID                  — Yandex Metrika and GA4
+#   VITE_FB_PIXEL_ID, VITE_FLATRIS_CID      — Meta Pixel and Flatris widget
+#
+# Runtime secrets (Settings → Variables and Secrets, or `npx wrangler secret put <NAME>`) — NOT stored here:
+#   AMOCRM_SUBDOMAIN, AMOCRM_ACCESS_TOKEN   — without these the lead handler runs in dry-run mode
+#   AMOCRM_PIPELINE_ID, AMOCRM_STATUS_ID    — optional: pipeline and stage for new leads
+#   AMOCRM_CF_*                             — optional amoCRM custom field IDs (see .env.example)
+# For `npx wrangler dev`, put them in .dev.vars (git-ignored).
 
 name = "avkzclaude"
-pages_build_output_dir = "dist"
+main = "worker/index.ts"
 compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+html_handling = "none"
+run_worker_first = ["/api/*"]

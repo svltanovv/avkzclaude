@@ -1,7 +1,7 @@
 # Передача проекта — КГ Apple Village (лендинг)
 
 Отчёт о работе с момента слияния ветки `3d-plans` в `main` (это был fast-forward до коммита `e0f13ee`) по 6 декабря 2026.
-> **С 6.12.2026 `main` рассчитан на Cloudflare Pages:** в него влита ветка `polish`, функция заявок — `functions/api/submit-lead.ts` (`POST /api/submit-lead`), функции Netlify больше нет. Если Netlify снова соберёт `main`, сайт откроется, но форма заявок работать не будет. Деплоя на Cloudflare ещё не было.
+> **С 6.12.2026 `main` рассчитан на Cloudflare Workers со статическими ассетами** (раздел 2а): сайт из `dist/`, заявки — `worker/index.ts` (`POST /api/submit-lead`). Функций Netlify и Pages Functions больше нет. Если Netlify снова соберёт `main`, сайт откроется, но форма заявок работать не будет. Деплоя на Cloudflare из этой сессии не делалось.
 
 Правила проекта — в `CLAUDE.md` (площадь домов только 157 м² + терраса 32 м², тексты RU и KZ, и т. д.), их нужно соблюдать.
 
@@ -75,7 +75,7 @@
 ### Ветка `landing-page` — рекламная страница /landing (влита в `main` fast-forward)
 - **Адрес:** `/landing` (и `/landing/`). Основной сайт на `/` не менялся.
 - `src/App.tsx` — если `location.pathname` равен `/landing` или `/landing/`, рендерится `LandingPage`, иначе обычный сайт (`MainSite`). `LandingPage` грузится отдельным чанком (`React.lazy`, ~10 КБ), поэтому основной сайт её код не скачивает.
-- `public/_redirects` — `/landing /index.html 200` и `/landing/ /index.html 200` (Cloudflare Pages; на Netlify и так стоит общий редирект из `netlify.toml`).
+- `public/_redirects` — `/landing /index.html 200` и `/landing/ /index.html 200` (Cloudflare; на Netlify и так стоит общий редирект из `netlify.toml`). На Workers работают вместе с `html_handling = "none"` в `wrangler.toml`.
 - `src/components/LandingPage.tsx` — мобильная страница:
   - первый экран: фото (вид на городок сверху), заголовок и подзаголовок из текстов hero (157 м² + терраса 32 м², «самый близкий к Алматы»), сразу под ними **единственная форма**: имя, телефон (`PhoneInput`, +7), галочка согласия, кнопка «Получить консультацию» / «Кеңес алу»; под формой четыре карточки из hero (39 домов, 157 м², 6 соток, 0% на 1 год);
   - 6 преимуществ с иконками («5 мин до Aport Mall East, 10 мин до аэропорта», «157 м² + терраса 32 м²», бассейн 200 м², 2 бани, 2 КПП 24/7, рассрочка 0%) — из существующих текстов;
@@ -88,6 +88,14 @@
 - Meta Pixel на `/landing`: `PageView` при загрузке (общий `initAnalytics`), `ViewContent` (`content_name: landing_form`) когда форма впервые видна наполовину, `Lead` один раз при успешной отправке (повторные нажатия во время отправки и после успеха игнорируются). Новая функция `trackPixel` в `src/utils/tracking.ts`.
 - `src/i18n/translations.ts` — блок `landing` (тип `Translations`, RU и KZ).
 - Проверено 6.12.2026: `npm run build` без ошибок; `/landing` открывается в `npm run dev` и `npm run preview` (200, рендерится лендинг, robots = noindex). В мобильном режиме 390×844: кнопка формы заканчивается на 533 px — видна без прокрутки; без галочки — ошибка, запросов нет; с галочкой — одна заявка `+77071234567`, `landing_form`; ошибка сервера — текст и повтор, повтор успешен; `fbq`: `ViewContent` один раз, `Lead` один раз; `dataLayer`: `form_in_view`, `scroll_25/50/75/100` по одному разу, `form_validation_error`, `form_submit_error`, `form_submit_success` с `form: landing`. `grep` по `dist/index.html` и чанку `LandingPage-*.js` — нет `wa.me`, `tel:`, `WhatsApp`; в DOM и `document.body.innerText` страницы — тоже нет, ссылок на странице нет вообще. (Общий бандл `index-*.js` эти строки содержит — это код основного сайта, на `/landing` он скачивается, но не показывается.) С настоящим ID пикселя не проверялось — вместо `fbq` стояла заглушка.
+
+### Ветка `cloudflare-workers` — переезд с Pages на Workers (влита в `main`)
+Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.toml` был под Pages (`pages_build_output_dir`), поэтому `wrangler deploy` не находил ассеты.
+- `wrangler.toml` переписан под Workers: `main = "worker/index.ts"`, `compatibility_date = "2026-12-01"`, `[assets]`: `directory = "./dist"`, `binding = "ASSETS"`, `not_found_handling = "single-page-application"`, `html_handling = "none"`, `run_worker_first = ["/api/*"]`. `pages_build_output_dir` убран. В комментариях — команды сборки/деплоя, переменные сборки `VITE_*` (Settings → Build → Variables) и секреты `AMOCRM_*` (Settings → Variables and Secrets).
+- `functions/api/submit-lead.ts` → **`worker/index.ts`** (через `git mv`, папка `functions/` удалена). `export default { fetch(request, env) }`: путь `/api/submit-lead` → обработчик заявок, всё остальное → `env.ASSETS.fetch(request)`. Логика заявок та же: только POST (иначе 405), 400 на битый JSON, honeypot `website`, нормализация телефона к `+7XXXXXXXXXX`, 422 без имени или 10 цифр, dry-run без `AMOCRM_SUBDOMAIN`/`AMOCRM_ACCESS_TOKEN`, сделка через `/api/v4/leads/complex` + примечание, поля `AMOCRM_CF_*`, IP из `CF-Connecting-IP`. Изменился только текст подсказки в ответе dry-run («…in the Cloudflare Worker…»). Типы описаны в файле (`Env` с `ASSETS: { fetch: typeof fetch }`), новых зависимостей нет.
+- **Почему `html_handling = "none"`:** со значением по умолчанию правило `/landing /index.html 200` из `public/_redirects` превращалось в редирект 307 на `/landing/`, а правило `/landing/ /index.html 200` wrangler отбрасывал как «бесконечный цикл». С `none` оба правила валидны и `/landing`, `/landing/` отвечают 200.
+- `README.md`, `.env.example` — описаны под Workers.
+- Проверено 6.12.2026: `npm run build` без ошибок, `tsc --strict` для `worker/index.ts` без ошибок. `npx wrangler dev` (wrangler 4.171.0), curl на `http://127.0.0.1:8787`: `GET /`, `/landing`, `/landing/`, `/index.html`, неизвестный путь — 200 `text/html` (index.html); `POST /api/submit-lead` с `+77071234567` и «8 707 123 45 67» — 200 `{ok:true, mode:"dry-run"}`, в логе телефон `+77071234567`; `GET /api/submit-lead` — 405; без телефона — 422; без имени — 422; битый JSON — 400; honeypot — 200 `accepted`. Заголовки: `/assets/*.js` — `Cache-Control: public, max-age=31536000, immutable`; PDF — `application/pdf`, `max-age=86400`; `/` — `max-age=0, must-revalidate`. wrangler применил 2 правила `_headers` и 2 правила `_redirects`. В браузере через wrangler `/landing` отрисовалась (форма, `noindex`), заявка из страницы ушла в dry-run. На настоящем Cloudflare не проверялось — деплой не запускался.
 
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
@@ -111,14 +119,14 @@
   Сейчас опубликован деплой коммита `05c1090`.
 - **Аккаунт исчерпал кредиты**: Netlify отвечает `Account credit usage exceeded - new deploys are blocked until credits are added`. Коммиты `56da67a` и новее на Netlify не выложены.
 
-## 2а. Cloudflare Pages (ветка `cloudflare-pages`, ещё не развёрнуто)
+## 2а. Cloudflare Workers (проект `avkzclaude`)
 
-- Проект в Cloudflare **ещё не создан**, деплоя не было.
-- Чтобы развернуть: Cloudflare → Workers & Pages → Create → Pages → подключить репозиторий `svltanovv/avkzclaude`, ветка (`cloudflare-pages` или `main` после слияния), build command `npm run build`, output `dist`, переменная сборки `NODE_VERSION=20`. Папку `functions/` Cloudflare подхватит сам.
-- Секреты (Settings → Variables and Secrets): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Для аналитики — переменные сборки `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID` (Meta Pixel), `VITE_FLATRIS_CID` (Flatris). Переменные `VITE_*` подставляются при сборке: после их изменения нужен новый деплой.
-- SPA: в `dist` нет `404.html`, поэтому Cloudflare Pages сам отдаёт `index.html` на любые пути (аналог редиректа из `netlify.toml`).
-- Логи dry-run-заявок: Cloudflare → проект → Deployments → нужный деплой → Functions → Real-time logs.
-- Проверено локально (6.12.2026): функцию вызывали напрямую тестовыми запросами с подменённым `fetch` — 405, 400, honeypot, 422 (короткий номер, пустое имя), dry-run («8 707 123 45 67» → `+77071234567`), режим amoCRM (сделка + примечание с IP, воронка, этап, поле UTM). Строгая проверка типов файла (`tsc --strict`) проходит, `npm run build` проходит. В настоящем рантайме Cloudflare (`wrangler pages dev`) не запускал — wrangler не установлен.
+- Проект в Cloudflare создан как **Worker** и собирается из `main` (по словам заказчика; из этой сессии деплой не запускался, состояние проекта в Cloudflare не проверялось).
+- Настройки сборки (Workers & Pages → avkzclaude → Settings → Build): build command `npm run build`, deploy command `npx wrangler deploy`. Всё остальное берётся из `wrangler.toml`.
+- **Переменные сборки** (Settings → Build → Variables): `NODE_VERSION=20`, `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID` (Meta Pixel), `VITE_FLATRIS_CID` (Flatris). Подставляются при сборке: после изменения нужна новая сборка.
+- **Секреты Worker** (Settings → Variables and Secrets или `npx wrangler secret put NAME`): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Без первых двух заявки только пишутся в лог (dry-run).
+- Маршрутизация: `/api/*` сначала идёт в `worker/index.ts` (`run_worker_first`); остальные пути отдаёт `[assets]` из `dist/` с SPA-фолбэком на `index.html` (поэтому работают `/landing` и любые пути). `public/_headers` и `public/_redirects` попадают в `dist/` и применяются.
+- Логи dry-run-заявок: Workers & Pages → avkzclaude → Logs (Real-time / Observability).
 
 ## 3. GitHub Pages (временное превью)
 
@@ -138,8 +146,8 @@
 8. Скрипт, генерирующий `locationMapData.ts` из OpenStreetMap, не сохранён в репозитории.
 9. Сборка предупреждает о чанке > 500 КБ (three.js уже грузится лениво, основной бандл можно ещё дробить).
 10. Ветка `3d-plans` на GitHub осталась, хотя уже слита.
-11. Cloudflare Pages: проект не создан, секреты не заданы, функция не проверена в настоящем рантайме Cloudflare (только локальный вызов). После развёртывания отправить одну тестовую заявку и проверить логи / amoCRM.
-12. В `main` функции Netlify больше нет: если Netlify соберёт `main` (автосборка включена, но сейчас блокируется кредитами), форма заявок там перестанет работать. Рабочий хостинг теперь — Cloudflare Pages (раздел 2а); Netlify-сайт стоит отключить от репозитория или удалить, когда Cloudflare заработает.
+11. Cloudflare Workers: секреты `AMOCRM_*` и переменные `VITE_*` не заданы (насколько известно), Worker не проверен на настоящем Cloudflare (только `wrangler dev` локально). После деплоя отправить одну тестовую заявку и проверить логи / amoCRM.
+12. В `main` функции Netlify больше нет: если Netlify соберёт `main` (автосборка включена, но сейчас блокируется кредитами), форма заявок там работать не будет. Рабочий хостинг — Cloudflare Workers (раздел 2а); Netlify-сайт стоит отключить от репозитория или удалить, когда Cloudflare заработает. `netlify.toml` и пакет `@netlify/functions` тогда тоже удалить.
 13. Под кнопкой формы остался текст «Нажимая кнопку, вы соглашаетесь на обработку…» — теперь согласие даётся галочкой, текст можно убрать или переписать.
 
 14. `/landing` скачивает и код основного сайта (`index-*.js`, ~136 КБ gzip), потому что переключение сделано в `App.tsx`, как просили. Для скорости рекламной страницы основной сайт можно тоже вынести в отдельный чанк (тогда на `/` добавится один короткий запрос).
@@ -190,19 +198,19 @@ cd dist-gh && git init -b gh-pages && git add -A && git commit -m "deploy" \
   && git push -f https://github.com/svltanovv/avkzclaude.git gh-pages:gh-pages && rm -rf .git
 ```
 
-Проверка функции заявок в рантайме Cloudflare локально (скачает wrangler):
+Сайт вместе с обработчиком заявок в рантайме Cloudflare локально (скачает wrangler):
 
 ```bash
 npm run build
-npx wrangler pages dev dist      # сайт + /api/submit-lead на http://localhost:8788
+npx wrangler dev      # сайт + /api/submit-lead на http://localhost:8787
 # секреты для локального теста — в файл .dev.vars (он в .gitignore): AMOCRM_SUBDOMAIN=… и т. д.
 ```
 
-Деплой на Cloudflare Pages вручную, без подключения репозитория (после создания проекта):
+Деплой на Cloudflare вручную (обычно не нужен — Cloudflare сам собирает `main`):
 
 ```bash
 npm run build
-npx wrangler pages deploy dist --project-name avkzclaude
+npx wrangler deploy
 ```
 
 Деплой на Netlify с локальной сборки (только для `main`, после пополнения кредитов):
@@ -212,7 +220,7 @@ npm run build
 netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --message "описание"
 ```
 
-В `main` (вариант для Netlify) функцию заявок можно проверить локально через `netlify dev` (без `AMOCRM_*` в `.env` работает dry-run); в ветке `cloudflare-pages` — через `npx wrangler pages dev dist` (см. выше).
+Функция Netlify из репозитория удалена, `netlify dev` для заявок больше не подходит — используйте `npx wrangler dev`.
 
 ## 7. События аналитики (для целей в Яндекс Метрике и GA4)
 

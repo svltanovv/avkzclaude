@@ -1,12 +1,16 @@
 /*
-  Cloudflare Pages Function: POST /api/submit-lead
-  Takes a lead from the site forms and creates it in amoCRM (REST API v4).
-  Without AMOCRM_SUBDOMAIN / AMOCRM_ACCESS_TOKEN it runs in dry-run mode: the lead is accepted
-  and only written to the function log (Cloudflare dashboard → Pages → Functions → logs).
+  Cloudflare Worker with static assets (wrangler.toml → [assets], directory ./dist).
+  - POST /api/submit-lead — takes a lead from the site forms and creates it in amoCRM (REST API v4).
+    Without AMOCRM_SUBDOMAIN / AMOCRM_ACCESS_TOKEN it runs in dry-run mode: the lead is accepted
+    and only written to the Worker log (Cloudflare dashboard → Workers → avkzclaude → Logs).
+  - everything else is served by the assets binding (the built site from dist/, SPA fallback to index.html).
+  Only /api/* reaches this code first (run_worker_first); other requests are answered by the assets directly.
   Secrets are set in the Cloudflare dashboard (Settings → Variables and Secrets), never in wrangler.toml.
 */
 
 interface Env {
+  /** static assets binding from [assets] in wrangler.toml */
+  ASSETS: { fetch: typeof fetch }
   AMOCRM_SUBDOMAIN?: string
   AMOCRM_ACCESS_TOKEN?: string
   AMOCRM_PIPELINE_ID?: string
@@ -21,12 +25,6 @@ interface Env {
   AMOCRM_CF_GA_CLIENT_ID?: string
   AMOCRM_CF_LOT_ID?: string
   AMOCRM_CF_BUTTON_CONTEXT?: string
-}
-
-/** the part of Cloudflare's EventContext this function uses (no @cloudflare/workers-types needed) */
-interface PagesContext {
-  request: Request
-  env: Env
 }
 
 interface LeadRequestPayload {
@@ -60,7 +58,7 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
 }
 
 function buildCustomFields(payload: LeadRequestPayload, env: Env) {
-  const mapping: Array<[keyof Env, string | undefined]> = [
+  const mapping: Array<[Exclude<keyof Env, 'ASSETS'>, string | undefined]> = [
     ['AMOCRM_CF_UTM_SOURCE', payload.utm?.utm_source],
     ['AMOCRM_CF_UTM_MEDIUM', payload.utm?.utm_medium],
     ['AMOCRM_CF_UTM_CAMPAIGN', payload.utm?.utm_campaign],
@@ -87,7 +85,7 @@ function buildCustomFields(payload: LeadRequestPayload, env: Env) {
   return fields
 }
 
-export const onRequest = async ({ request, env }: PagesContext): Promise<Response> => {
+async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
   if (request.method !== 'POST') {
     return jsonResponse({ ok: false, error: 'Method Not Allowed' }, 405)
   }
@@ -157,7 +155,7 @@ export const onRequest = async ({ request, env }: PagesContext): Promise<Respons
     return jsonResponse({
       ok: true,
       mode: 'dry-run',
-      message: 'Lead accepted (configure AMOCRM_SUBDOMAIN and AMOCRM_ACCESS_TOKEN in Cloudflare Pages to forward to amoCRM v4)',
+      message: 'Lead accepted (configure AMOCRM_SUBDOMAIN and AMOCRM_ACCESS_TOKEN in the Cloudflare Worker to forward to amoCRM v4)',
     })
   }
 
@@ -229,4 +227,12 @@ export const onRequest = async ({ request, env }: PagesContext): Promise<Respons
     console.error('[submit-lead] Unexpected error calling amoCRM:', err)
     return jsonResponse({ ok: false, error: 'Upstream CRM request failed' }, 502)
   }
+}
+
+export default {
+  async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname } = new URL(request.url)
+    if (pathname === '/api/submit-lead') return handleSubmitLead(request, env)
+    return env.ASSETS.fetch(request)
+  },
 }
