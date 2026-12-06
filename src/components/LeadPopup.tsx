@@ -29,7 +29,8 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
   const [phone, setPhone] = useState('')
   const [phoneBad, setPhoneBad] = useState(false)
   const [nameBad, setNameBad] = useState(false)
-  const [consent, setConsent] = useState(false)
+  // ticked by default; if the visitor unticks it, the form is blocked with an error under the box
+  const [consent, setConsent] = useState(true)
   const [consentBad, setConsentBad] = useState(false)
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
@@ -113,6 +114,7 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
       website,
     })
     trackEvent(ok ? 'form_submit_success' : 'form_submit_error', { form: 'offer_popup', button_context: context })
+    if (ok) setConsent(true)
     setStatus(ok ? 'success' : 'error')
   }
 

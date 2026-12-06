@@ -12,7 +12,7 @@ interface ConsentCheckboxProps {
   dark?: boolean
 }
 
-/** consent to personal data processing: unticked by default, the form is not sent without it */
+/** consent to personal data processing: the forms start with it ticked; unticked, the form is not sent */
 export function ConsentCheckbox({ id, checked, onChange, invalid, label, error, dark }: ConsentCheckboxProps) {
   const errorId = `${id}-error`
   return (

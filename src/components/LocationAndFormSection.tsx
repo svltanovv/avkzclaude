@@ -35,7 +35,8 @@ export function LocationAndFormSection({
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [phoneBad, setPhoneBad] = useState(false)
-  const [consent, setConsent] = useState(false)
+  // ticked by default; if the visitor unticks it, the form is blocked with an error under the box
+  const [consent, setConsent] = useState(true)
   const [consentBad, setConsentBad] = useState(false)
 
   useEffect(() => {
@@ -77,6 +78,7 @@ export function LocationAndFormSection({
       return
     }
     setStatus('success')
+    setConsent(true)
     setName('')
     setPhone('')
     setComment('')

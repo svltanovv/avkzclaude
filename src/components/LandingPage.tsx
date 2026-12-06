@@ -45,7 +45,8 @@ export function LandingPage() {
 
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
-  const [consent, setConsent] = useState(false)
+  // ticked by default; if the visitor unticks it, the form is blocked with an error under the box
+  const [consent, setConsent] = useState(true)
   const [nameBad, setNameBad] = useState(false)
   const [phoneBad, setPhoneBad] = useState(false)
   const [consentBad, setConsentBad] = useState(false)
@@ -122,6 +123,7 @@ export function LandingPage() {
       leadSent.current = true
       // trackEvent sends fbq('track', 'Lead') on form_submit_success — exactly once, guarded by leadSent
       trackEvent('form_submit_success', { form: 'landing', button_context: 'landing_form' })
+      setConsent(true)
       setStatus('success')
     } else {
       trackEvent('form_submit_error', { form: 'landing', button_context: 'landing_form' })
