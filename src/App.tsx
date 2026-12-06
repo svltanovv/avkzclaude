@@ -42,21 +42,45 @@ export default function App() {
 
 function MainSite() {
   const [lang, setLang] = useLang()
-  const [prefilledComment, setPrefilledComment] = useState<string>('')
+  // a button asked for the form: n changes on every click; text, when not empty, goes into the comment field
+  const [prefill, setPrefill] = useState<{ text: string; n: number } | null>(null)
   const [buttonContext, setButtonContext] = useState<string>('viewing_form_direct')
 
   const t = translations[lang]
   useScrollReveal()
 
-  const scrollToViewingForm = (context: string) => {
+  /*
+    The lead form is the only way to get in touch on the site: every "contact us" button scrolls to it,
+    puts the cursor in the name field and, when given, a comment (layout, calculation) into the comment field.
+  */
+  const scrollToViewingForm = (context: string, comment?: string) => {
     setButtonContext(context)
-    const el = document.getElementById('viewing')
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // every click opens the form again (even after a sent request); the comment is put in only when given
+    setPrefill((p) => ({ text: comment ?? '', n: (p?.n ?? 0) + 1 }))
+    // the name field goes to the middle of the screen (the gift and the form title stay visible above it);
+    // after a sent request the form shows "thank you" and has no field, then the block itself is shown
+    const field = document.getElementById('av-name')
+    if (field) field.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    else document.getElementById('viewing')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    // focus once the scroll has finished, so a phone keyboard does not open halfway down the page
+    let done = false
+    const focusName = () => {
+      if (done) return
+      done = true
+      window.removeEventListener('scrollend', focusName)
+      const name = document.getElementById('av-name')
+      if (!name) return
+      // images loading on the way can push the form down: put it back in the middle
+      const r = name.getBoundingClientRect()
+      if (r.top < 80 || r.bottom > window.innerHeight * 0.75) name.scrollIntoView({ block: 'center' })
+      name.focus({ preventScroll: true })
+    }
+    window.addEventListener('scrollend', focusName)
+    window.setTimeout(focusName, 2000)
   }
 
-  const handleRequestCalcSchedule = (summary: string) => {
-    setPrefilledComment(summary)
-    scrollToViewingForm('calculator_request_schedule')
+  const handleRequestCalcSchedule = (summary: string, context = 'calculator_request_schedule') => {
+    scrollToViewingForm(context, summary)
   }
 
   return (
@@ -81,13 +105,13 @@ function MainSite() {
         <LocationAndFormSection
           lang={lang}
           t={t}
-          prefilledComment={prefilledComment}
+          prefill={prefill}
           buttonContext={buttonContext}
         />
       </main>
 
-      <Footer lang={lang} t={t} />
-      <StickyActionBar lang={lang} t={t} onRequestClick={scrollToViewingForm} />
+      <Footer t={t} />
+      <StickyActionBar t={t} onRequestClick={scrollToViewingForm} />
       <LeadPopup lang={lang} t={t} />
     </div>
   )

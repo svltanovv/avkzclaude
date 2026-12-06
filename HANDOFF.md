@@ -119,6 +119,23 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 - `index.html` — `<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">`.
 - Проверено 6.12.2026: `npm run build` без ошибок; `dist/index.html` и чанк `LandingPage-*.js` без `wa.me`, `tel:`, `WhatsApp`, в DOM `/landing` тоже нет. В `npm run dev` на 390×844: вместо iframe постер с Play (картинка загрузилась, пропорции 9:16), после клика iframe с нужным `src` и событие `video_tour_play`; при запущенном видео попап за 40 с не открылся; попап поверх блока видео — в трёх точках окна верхний элемент принадлежит попапу, `backdrop-filter: none`, `isolation: isolate`. Клавиатура имитировалась уменьшением высоты окна до 480 и 400 px (портрет): абзац скрыт, шапка компактная, окно 392 px при видимых 400, прокручивается, поля имени и телефона видны после фокуса, галочка согласия и кнопка отправки доступны. **На настоящем Android Chrome не проверялось** — эмулятор не воспроизводит баг просвечивания слоёв и настоящую клавиатуру; проверить на телефоне после деплоя.
 
+### Только лид-форма: убраны звонок и WhatsApp (ветка `lead-form-only`, влита в `main`)
+Решение заказчика: на основном сайте единственный способ связи — форма заявки. Номера телефона, ссылок `tel:` и `wa.me`, слова «WhatsApp» на сайте больше нет; все кнопки связи ведут к форме `#viewing`.
+- **Общее действие кнопок** (`App.tsx`, `scrollToViewingForm(context, comment?)`): плавная прокрутка так, чтобы поле имени было в середине экрана (подарок и заголовок формы видны выше), после окончания прокрутки (`scrollend`, запасной таймер 2 с) — фокус в поле имени; если по пути догрузились картинки и форма уехала, она возвращается в середину. Каждый клик заново открывает форму, даже если перед этим заявка уже отправлена (вместо «Спасибо» снова поля). Если передан `comment`, он подставляется в поле комментария и уходит в amoCRM примечанием к сделке, как и раньше.
+- `StickyActionBar` — одна кнопка «Оставить заявку» / «Өтінім қалдыру» (`data-track` `sticky_bar_request`, контекст `sticky_bar_form`). Кнопки «Позвонить» и WhatsApp удалены.
+- `Header` — номер телефона (десктоп) и кнопка с номером в мобильном меню заменены кнопкой «Оставить заявку» с прежними `data-track` (`header_phone_click`, `mobile_menu_phone_click`), контексты `header_form`, `mobile_menu_form`. Кнопка «Записаться на просмотр» рядом осталась.
+- `HeroSection`, `Plan3DViewer` — кнопок звонка и WhatsApp в них не было; не менялись (только импорт типа `Lang`).
+- `FloorplansSection` — «Обсудить в WhatsApp» → «Узнать цену этой планировки» / «Осы жоспарлаудың бағасын білу» (`data-track` `floorplan_price`, контекст `floorplan_price_<id>_form`), в комментарий: «Хочу узнать цену планировки «Хамам»» (на KZ — по-казахски).
+- `CalculatorSection` — «Отправить расчёт в WhatsApp» → «Получить расчёт у менеджера» / «Есепті менеджерден алу» (`data-track` `calc_manager`, контекст `calculator_manager_form`), в комментарий: «Расчёт рассрочки 0%: 120 млн ₸, ПВ 30% (…), …» или «Расчёт ипотеки: …». Поле `comment` в `sendLead` и форме уже было — добавлять не пришлось.
+- `LocationAndFormSection` — убраны кнопка с номером у ссылок на карты, кнопка WhatsApp после успешной отправки и в сообщении об ошибке. Ошибка теперь: «Не удалось отправить заявку. Проверьте интернет и нажмите кнопку ещё раз — мы перезвоним, как только её получим.» Адрес городка, карта, ссылки на 2ГИС и Яндекс Карты остались.
+- `Footer` — убраны телефон и WhatsApp; на их месте «Адрес городка» с адресом. E-mail, Instagram и отдельного адреса офиса продаж на сайте не было и нет — нужны данные от заказчика. PDF и ссылка на политику на месте.
+- Подпись поля «Телефон или WhatsApp» → «Телефон» (RU и KZ, основная форма и попап — у них общий текст). В тексте о 100% оплате «напишите в WhatsApp» → «менеджер перезвонит» / «менеджер хабарласып».
+- Удалены: `FloatingWhatsApp.tsx` (в `App.tsx` уже не подключался), `WhatsAppIcon.tsx`, `src/utils/whatsapp.ts` (`BOOKLET_URL`, `BOOKLET_FILENAME` и тип `Lang` перенесены в `src/utils/site.ts`), стили `.btn-wa`, ключи переводов `floatingWa`, `stickyBar.call/whatsapp/whatsappAria`, `location.whatsappFallback`, `footer.salesOffice`, `floorplans.ctaWhatsApp`, `calculator.ctaWhatsAppCalc`. Новые ключи: `nav.request`, `floorplans.ctaPrice`, `calculator.ctaManager`.
+- `worker/index.ts` — в dry-run (без ключей amoCRM) в лог пишется ещё и `comment`, чтобы было видно, что придёт в примечание.
+- **Что осталось с номером:** PDF-буклет `public/Apple-Village-Presentation.pdf` содержит номер телефона (файл не менялся); `grep` находит `whatsapp` только в комментарии `LandingPage.tsx` («нет WhatsApp»). В собранном `index-*.js` есть `tel:!0` — это список типов полей внутри React, не ссылка.
+- **Цели в Метрике:** события `whatsapp_*`, `location_phone_click`, `footer_phone_click`, `sticky_bar_phone_click` больше не приходят; новые — `floorplan_price`, `calc_manager`. `header_phone_click` и `mobile_menu_phone_click` теперь означают «Оставить заявку» в шапке.
+- Проверено 6.12.2026: `grep -riE "wa\.me|tel:|whatsapp|777 ?586"` по `src` и `index.html` — только комментарий; `npx tsc -b` и `npm run build` без ошибок. На собранном сайте в `npx wrangler dev` (dry-run, ключей amoCRM нет) на 390×844: ссылок `wa.me`/`tel:` в DOM нет, в тексте страницы нет «WhatsApp» и номера; нижняя панель — одна кнопка на всю ширину; нижняя кнопка, кнопка мобильного меню, «Узнать цену этой планировки» (две разные планировки), «Получить расчёт у менеджера» — прокрутка к форме, поле имени в середине экрана (399–445 px), фокус в нём; то же при искусственном сдвиге страницы на 700 px во время прокрутки. Отправлены тестовые заявки: из калькулятора (RU и KZ) и из планировки — в логе воркера `buttonContext` `calculator_manager_form` / `floorplan_price_four-bedrooms_form` и `comment` с расчётом / названием планировки. На 1280×800: «Оставить заявку» в шапке после отправленной заявки снова открывает форму с фокусом. KZ-тексты кнопок проверены. `/landing` не изменился.
+
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
@@ -154,7 +171,7 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 
 - **https://svltanovv.github.io/avkzclaude/** — ветка `gh-pages`, в ней только собранный сайт (коммит `3a7ee32`).
 - Собирается отдельно с `base=/avkzclaude/` в папку `dist-gh` (см. команды ниже).
-- **Форма заявки на Pages не работает**: на GitHub Pages нет серверных функций (ни Netlify, ни Cloudflare). Посетитель увидит ошибку и кнопку WhatsApp.
+- **Форма заявки на Pages не работает**: на GitHub Pages нет серверных функций (ни Netlify, ни Cloudflare). Посетитель увидит сообщение об ошибке (превью собрано до отказа от WhatsApp, там ещё старая кнопка).
 
 ## 4. Что не работает или не доделано
 
@@ -273,9 +290,10 @@ netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --mess
 - `offer_popup_shown` (`via`: `timer` / `exit_intent`), `offer_popup_closed`, `offer_popup_submit`.
 
 **Основной сайт: клики (`data-track`, событие = идентификатор)**
-- Заявки и просмотр: `header_book_viewing`, `hero_book_viewing`, `mobile_menu_book_viewing`, `floorplan_book_viewing`, `video_tour_book_viewing`, `sticky_bar_request`, `form_viewing_submit`, `calc_request_schedule`.
-- Телефон: `header_phone_click`, `mobile_menu_phone_click`, `location_phone_click`, `footer_phone_click`, `sticky_bar_phone_click`.
-- WhatsApp: `whatsapp_floating`, `whatsapp_sticky_bar`, `whatsapp_floorplans`, `whatsapp_calc_inquiry`, `whatsapp_footer`, `whatsapp_after_form_success`, `whatsapp_form_error_fallback`.
+- Заявки и просмотр (все открывают форму): `header_book_viewing`, `hero_book_viewing`, `mobile_menu_book_viewing`, `floorplan_book_viewing`, `video_tour_book_viewing`, `sticky_bar_request`, `form_viewing_submit`, `calc_request_schedule`.
+- «Оставить заявку» в шапке и мобильном меню (бывшие кнопки телефона, идентификаторы прежние): `header_phone_click`, `mobile_menu_phone_click`.
+- С комментарием в заявке: `floorplan_price` (цена планировки), `calc_manager` (расчёт у менеджера).
+- Звонка и WhatsApp на сайте нет (с ветки `lead-form-only`): события `whatsapp_*`, `location_phone_click`, `footer_phone_click`, `sticky_bar_phone_click` больше не приходят.
 - PDF: `pdf_download_hero`, `pdf_download_footer`.
 - Прочее: `hero_choose_plan`, `header_logo_click`, `nav_*`, `mobile_nav_*`, `lang_switch_ru`, `lang_switch_kz`, `location_open_yandex_maps`, `video_tour_scroll_to_video`, `floorplan_tab_*`, `floorplan_toggle_pins`, `house3d_level_*`, `house3d_walls_*`, `constructive_tab_*`, `constructive_orbit_*`, `calc_mode_installment`, `calc_mode_mortgage`, `calc_dp_*`, `calc_freq_*`, `calc_rate_change`, `calc_term_mortgage_change`.
 

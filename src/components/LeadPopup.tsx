@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react'
 import { CheckCircle2, Gift, Send, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import type { Lang } from '../utils/whatsapp'
+import type { Lang } from '../utils/site'
 import { leadAlreadySent, sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
 import { trackEvent } from '../utils/tracking'

@@ -1,31 +1,26 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, ExternalLink, Gift, MapPin, Phone, Send } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Gift, MapPin, Send } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { trackEvent } from '../utils/tracking'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
 import { PhoneInput } from './PhoneInput'
 import { ConsentCheckbox } from './ConsentCheckbox'
-import {
-  SALES_PHONE_DISPLAY,
-  SALES_PHONE_RAW,
-  buildWhatsAppUrl,
-  type Lang,
-} from '../utils/whatsapp'
+import type { Lang } from '../utils/site'
 import { LocationMap } from './LocationMap'
-import { WhatsAppIcon } from './WhatsAppIcon'
 
 interface LocationAndFormSectionProps {
   lang: Lang
   t: Translations
-  prefilledComment: string
+  /** a button elsewhere opened the form; text (layout, calculation) goes into the comment; n changes on every click */
+  prefill: { text: string; n: number } | null
   buttonContext: string
 }
 
 export function LocationAndFormSection({
   lang,
   t,
-  prefilledComment,
+  prefill,
   buttonContext,
 }: LocationAndFormSectionProps) {
   const [name, setName] = useState('')
@@ -40,10 +35,11 @@ export function LocationAndFormSection({
   const [consentBad, setConsentBad] = useState(false)
 
   useEffect(() => {
-    if (prefilledComment) {
-      setComment(prefilledComment)
-    }
-  }, [prefilledComment])
+    if (!prefill) return
+    if (prefill.text) setComment(prefill.text)
+    // the form may be showing "sent": a new request from a button opens it again
+    setStatus((s) => (s === 'success' ? 'idle' : s))
+  }, [prefill])
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -83,11 +79,6 @@ export function LocationAndFormSection({
     setPhone('')
     setComment('')
   }
-
-  const waFallbackText =
-    lang === 'kz'
-      ? `Сәлеметсіз бе! Apple Village коттедж қалашығын көруге жазылғым келеді.`
-      : `Здравствуйте! Хочу записаться на просмотр коттеджного городка Apple Village.`
 
   return (
     <section id="location" className="py-16 sm:py-24 bg-[#F6F4EF]">
@@ -133,7 +124,7 @@ export function LocationAndFormSection({
               ))}
             </div>
 
-            {/* Map Deep Links & Direct Phone */}
+            {/* map links */}
             <div className="flex flex-wrap items-center gap-3">
               <a
                 href="https://2gis.kz/almaty/geo/70030077008437034"
@@ -157,14 +148,6 @@ export function LocationAndFormSection({
                 <ExternalLink className="w-3.5 h-3.5 text-[#8A6D3B]" />
               </a>
 
-              <a
-                href={`tel:${SALES_PHONE_RAW}`}
-                data-track="location_phone_click"
-                className="inline-flex items-center gap-2 rounded-full bg-[#1B332A]/8 hover:bg-[#1B332A]/15 px-4 py-2.5 text-xs font-semibold text-[#1B332A] transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>{SALES_PHONE_DISPLAY}</span>
-              </a>
             </div>
           </div>
 
@@ -203,16 +186,6 @@ export function LocationAndFormSection({
                 <p className="text-sm text-[#2E463C] leading-relaxed">
                   {t.location.successDesc}
                 </p>
-                <a
-                  href={buildWhatsAppUrl(waFallbackText, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track="whatsapp_after_form_success"
-                  className="btn-wa btn-pulse inline-flex items-center gap-2 rounded-full text-xs px-5 py-2.5 mt-1"
-                >
-                  <WhatsAppIcon className="w-[18px] h-[18px]" />
-                  <span>{t.location.whatsappFallback}</span>
-                </a>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -305,18 +278,8 @@ export function LocationAndFormSection({
                 />
 
                 {status === 'error' && (
-                  <div className="rounded-xl bg-[#FDF2EE] border border-[#C76C54]/30 p-4 text-xs text-[#7D3624] space-y-2.5">
+                  <div role="alert" className="rounded-xl bg-[#FDF2EE] border border-[#C76C54]/30 p-4 text-xs text-[#7D3624]">
                     <p>{t.location.errorDesc}</p>
-                    <a
-                      href={buildWhatsAppUrl(waFallbackText, lang)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      data-track="whatsapp_form_error_fallback"
-                      className="inline-flex items-center gap-2 font-semibold text-[#1B332A] underline underline-offset-4"
-                    >
-                      <WhatsAppIcon className="w-[18px] h-[18px] text-[#25D366]" />
-                      <span>{t.location.whatsappFallback}</span>
-                    </a>
                   </div>
                 )}
 

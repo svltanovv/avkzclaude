@@ -1,6 +1,6 @@
 import { ArrowDownRight, Calendar, FileDown, ShieldCheck } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import { BOOKLET_FILENAME, BOOKLET_URL } from '../utils/whatsapp'
+import { BOOKLET_FILENAME, BOOKLET_URL } from '../utils/site'
 import parkAlleyImg from '../assets/photos/park-alley.webp'
 import poolMountainsImg from '../assets/photos/pool-mountains.webp'
 import terraceViewImg from '../assets/photos/terrace-view.webp'

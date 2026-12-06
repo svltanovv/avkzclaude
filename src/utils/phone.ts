@@ -31,5 +31,5 @@ export function formatNational(d: string): string {
 
 export const isValidNational = (d: string) => d.length === 10 && d[0] === '7'
 
-/** +77071234567, the form amoCRM and WhatsApp understand */
+/** +77071234567, the form amoCRM understands */
 export const toE164 = (d: string) => `+7${d}`

@@ -1,23 +1,14 @@
-import { FileDown, Phone } from 'lucide-react'
+import { FileDown, MapPin } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import {
-  BOOKLET_FILENAME,
-  BOOKLET_URL,
-  SALES_PHONE_DISPLAY,
-  SALES_PHONE_RAW,
-  buildWhatsAppUrl,
-  type Lang,
-} from '../utils/whatsapp'
+import { BOOKLET_FILENAME, BOOKLET_URL } from '../utils/site'
 import logoWhiteHorizontal from '../assets/logos/av-logo-horizontal-white.svg'
-import { WhatsAppIcon } from './WhatsAppIcon'
 import { PRIVACY_PATH } from '../utils/lang'
 
 interface FooterProps {
-  lang: Lang
   t: Translations
 }
 
-export function Footer({ lang, t }: FooterProps) {
+export function Footer({ t }: FooterProps) {
   return (
     <footer className="bg-[#111513] text-[#E4DFD5] border-t border-white/10 pt-12 pb-28 sm:pb-24">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -39,28 +30,15 @@ export function Footer({ lang, t }: FooterProps) {
           </div>
 
           <div className="md:col-span-6 flex flex-col sm:flex-row sm:items-start md:justify-end gap-6 sm:gap-10">
-            <div className="space-y-2.5">
+            {/* no phone or messenger here: the lead form is the site's only way to get in touch */}
+            <div className="space-y-2.5 max-w-xs">
               <div className="text-[11px] uppercase tracking-[0.18em] text-[#C9A96E]">
-                {t.footer.salesOffice}
+                {t.location.addressLabel}
               </div>
-              <a
-                href={`tel:${SALES_PHONE_RAW}`}
-                data-track="footer_phone_click"
-                className="flex items-center gap-2 text-base font-semibold text-[#F6F4EF] hover:text-[#D5B883] transition-colors"
-              >
-                <Phone className="w-4 h-4 text-[#C9A96E]" />
-                <span>{SALES_PHONE_DISPLAY}</span>
-              </a>
-              <a
-                href={buildWhatsAppUrl(undefined, lang)}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track="whatsapp_footer"
-                className="inline-flex items-center gap-2 text-xs text-[#A8C9B5] hover:text-white transition-colors"
-              >
-                <WhatsAppIcon className="w-4 h-4 text-[#25D366]" />
-                <span>WhatsApp · Apple Village</span>
-              </a>
+              <div className="flex items-start gap-2 text-xs sm:text-sm text-[#E4DFD5] leading-relaxed">
+                <MapPin className="w-4 h-4 text-[#C9A96E] shrink-0 mt-0.5" />
+                <span>{t.location.addressValue}</span>
+              </div>
             </div>
 
             <div className="space-y-2.5">

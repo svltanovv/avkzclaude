@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Calculator, Calendar, CheckCircle2, Home } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import { buildCalcWhatsAppUrl, type Lang } from '../utils/whatsapp'
-import { WhatsAppIcon } from './WhatsAppIcon'
+import type { Lang } from '../utils/site'
 
 interface CalculatorSectionProps {
   lang: Lang
   t: Translations
-  onRequestSchedule: (summary: string) => void
+  onRequestSchedule: (summary: string, context?: string) => void
 }
 
 type DownPaymentOption = 30 | 50 | 70 | 100
@@ -444,16 +443,15 @@ export function CalculatorSection({ lang, t, onRequestSchedule }: CalculatorSect
                 <span>{t.calculator.ctaRequestSchedule}</span>
               </button>
 
-              <a
-                href={buildCalcWhatsAppUrl(mode, summaryString, lang)}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-track="whatsapp_calc_inquiry"
-                className="btn-wa w-full inline-flex items-center justify-center gap-2 rounded-full text-sm py-3 px-5"
+              <button
+                type="button"
+                onClick={() => onRequestSchedule(`Расчёт ${mode === 'installment' ? 'рассрочки 0%' : 'ипотеки'}: ${summaryString}`, 'calculator_manager_form')}
+                data-track="calc_manager"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-[#D5B883]/60 hover:bg-white/10 text-[#F6F4EF] font-semibold text-sm py-3 px-5 transition-colors cursor-pointer"
               >
-                <WhatsAppIcon className="w-[18px] h-[18px]" />
-                <span>{t.calculator.ctaWhatsAppCalc}</span>
-              </a>
+                <Calculator className="w-[18px] h-[18px] text-[#D5B883]" />
+                <span>{t.calculator.ctaManager}</span>
+              </button>
 
               <p className="text-[11px] text-[#DCE3DF]/60 leading-relaxed pt-1">
                 {t.calculator.disclaimer}

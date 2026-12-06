@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Menu, Phone, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import { SALES_PHONE_DISPLAY, SALES_PHONE_RAW, type Lang } from '../utils/whatsapp'
+import type { Lang } from '../utils/site'
 import logoWhiteHorizontal from '../assets/logos/av-logo-horizontal-white.svg'
 
 interface HeaderProps {
@@ -106,15 +106,15 @@ export function Header({ lang, onLangChange, t, onBookViewingClick }: HeaderProp
             </button>
           </div>
 
-          {/* Phone */}
-          <a
-            href={`tel:${SALES_PHONE_RAW}`}
+          {/* leave a request (was the phone number): opens the lead form */}
+          <button
+            type="button"
+            onClick={() => onBookViewingClick('header_form')}
             data-track="header_phone_click"
-            className="hidden md:inline-flex items-center gap-1.5 text-xs xl:text-sm font-medium text-[#F6F4EF] hover:text-[#D5B883] transition-colors whitespace-nowrap"
+            className="hidden md:inline-flex items-center rounded-full border border-white/25 hover:border-[#C9A96E]/70 px-3.5 py-1.5 text-xs font-medium text-[#F6F4EF] hover:text-[#D5B883] transition-colors whitespace-nowrap cursor-pointer"
           >
-            <Phone className="w-3.5 h-3.5 text-[#C9A96E]" />
-            <span>{SALES_PHONE_DISPLAY}</span>
-          </a>
+            {t.nav.request}
+          </button>
 
           {/* CTA */}
           <button
@@ -155,14 +155,17 @@ export function Header({ lang, onLangChange, t, onBookViewingClick }: HeaderProp
             ))}
           </nav>
           <div className="mt-5 flex flex-col gap-3">
-            <a
-              href={`tel:${SALES_PHONE_RAW}`}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false)
+                onBookViewingClick('mobile_menu_form')
+              }}
               data-track="mobile_menu_phone_click"
-              className="flex items-center justify-center gap-2 rounded-full border border-white/20 py-2.5 text-sm font-medium text-[#F6F4EF]"
+              className="rounded-full border border-white/20 py-2.5 text-sm font-medium text-[#F6F4EF] cursor-pointer"
             >
-              <Phone className="w-4 h-4 text-[#C9A96E]" />
-              {SALES_PHONE_DISPLAY}
-            </a>
+              {t.nav.request}
+            </button>
             <button
               type="button"
               onClick={() => {

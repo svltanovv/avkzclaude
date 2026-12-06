@@ -151,6 +151,8 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
       buttonContext: payload.buttonContext ?? null,
       utm: payload.utm ?? {},
       clientIds: payload.clientIds ?? {},
+      // goes into the lead's note in amoCRM (layout, calculation, offer …)
+      comment: payload.comment?.trim().slice(0, 500) ?? '',
     })
     return jsonResponse({
       ok: true,

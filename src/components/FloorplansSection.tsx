@@ -1,16 +1,15 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Box, Calendar, ChevronRight, Eye, EyeOff, Layers, Maximize2, X } from 'lucide-react'
+import { Box, Calendar, ChevronRight, Eye, EyeOff, Layers, Maximize2, Tag, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { FLOORPLAN_VARIANTS, type RoomZone } from '../data/floorplans'
-import { buildWhatsAppUrl, type Lang } from '../utils/whatsapp'
-import { WhatsAppIcon } from './WhatsAppIcon'
+import type { Lang } from '../utils/site'
 
 const Plan3DViewer = lazy(() => import('./Plan3DViewer'))
 
 interface FloorplansSectionProps {
   lang: Lang
   t: Translations
-  onBookViewingClick: (context: string) => void
+  onBookViewingClick: (context: string, comment?: string) => void
 }
 
 const ZONE_RING: Record<RoomZone, { ring: string; dot: string }> = {
@@ -60,9 +59,10 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
     return () => window.removeEventListener('keydown', handleKey)
   }, [isLightboxOpen])
 
-  const waText = isKz
-    ? `Сәлеметсіз бе! Apple Village коттедж қалашығындағы «${activePlan.tabKz}» жоспарлау нұсқасы қызықтырады. Толығырақ сызбаларды жібере аласыз ба?`
-    : `Здравствуйте! Понравился вариант планировки «${activePlan.tabRu}» в КГ Apple Village. Подскажите подробнее и отправьте чертежи.`
+  // goes into the lead form's comment, so the manager sees which layout the visitor asked about
+  const priceComment = isKz
+    ? `«${activePlan.tabKz}» жоспарлауының бағасын білгім келеді`
+    : `Хочу узнать цену планировки «${activePlan.tabRu}»`
 
   const renderPlanStage = (large: boolean) => (
     <div className="relative rounded-2xl overflow-hidden border border-[#C9A96E]/25 bg-[#111513] shadow-2xl">
@@ -312,16 +312,15 @@ export function FloorplansSection({ lang, t, onBookViewingClick }: FloorplansSec
 
               {/* Actions */}
               <div className="space-y-2.5 pt-1">
-                <a
-                  href={buildWhatsAppUrl(waText, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-track="whatsapp_floorplans"
-                  className="btn-wa w-full inline-flex items-center justify-center gap-2 rounded-full text-sm px-6 py-3.5"
+                <button
+                  type="button"
+                  onClick={() => onBookViewingClick(`floorplan_price_${activePlan.id}_form`, priceComment)}
+                  data-track="floorplan_price"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full border-2 border-[#D5B883]/80 bg-white/10 hover:bg-[#C9A96E]/25 text-[#F6F4EF] font-semibold text-sm px-6 py-3.5 transition-colors cursor-pointer"
                 >
-                  <WhatsAppIcon className="w-[18px] h-[18px]" />
-                  <span>{t.floorplans.ctaWhatsApp}</span>
-                </a>
+                  <Tag className="w-[18px] h-[18px] text-[#D5B883]" />
+                  <span>{t.floorplans.ctaPrice}</span>
+                </button>
 
                 <button
                   type="button"

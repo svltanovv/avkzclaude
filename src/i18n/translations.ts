@@ -1,4 +1,4 @@
-import type { Lang } from '../utils/whatsapp'
+import type { Lang } from '../utils/site'
 
 export interface Translations {
   nav: {
@@ -9,6 +9,8 @@ export interface Translations {
     calculator: string
     location: string
     bookViewing: string
+    /** "leave a request": opens the lead form, the site's only way to get in touch */
+    request: string
   }
   hero: {
     eyebrow: string
@@ -84,7 +86,8 @@ export interface Translations {
     model3dLoading: string
     model3dNote: string
     model3dPromo: string
-    ctaWhatsApp: string
+    /** opens the form with the layout's name in the comment */
+    ctaPrice: string
     ctaViewing: string
     ctaBooklet: string
   }
@@ -126,7 +129,8 @@ export interface Translations {
     zeroOverpayment: string
     disclaimer: string
     ctaRequestSchedule: string
-    ctaWhatsAppCalc: string
+    /** opens the form with the calculation in the comment */
+    ctaManager: string
   }
   location: {
     eyebrow: string
@@ -172,11 +176,9 @@ export interface Translations {
     successTitle: string
     successDesc: string
     errorDesc: string
-    whatsappFallback: string
   }
   footer: {
     tagline: string
-    salesOffice: string
     downloadPdf: string
     rights: string
     disclaimer: string
@@ -186,19 +188,12 @@ export interface Translations {
   privacy: {
     backHome: string
   }
-  floatingWa: {
-    label: string
-    aria: string
-  }
   stickyBar: {
     status: string
     substatus: string
-    call: string
-    whatsapp: string
     request: string
-    whatsappAria: string
   }
-  /** the short ad page /landing: the form is the only way to get in touch, no phone or WhatsApp texts here */
+  /** the short ad page /landing: the form is the only way to get in touch */
   landing: {
     formTitle: string
     formSubtitle: string
@@ -227,6 +222,7 @@ export const translations: Record<Lang, Translations> = {
       calculator: 'Калькулятор',
       location: 'Локация',
       bookViewing: 'Записаться на просмотр',
+      request: 'Оставить заявку',
     },
     hero: {
       eyebrow: 'QZNA Development · с. Туздыбастау · Кульджинский тракт',
@@ -384,7 +380,7 @@ export const translations: Record<Lang, Translations> = {
       model3dLoading: 'Загружаем 3D-модель…',
       model3dNote: '3D-модель построена по рабочим чертежам этой планировки. Мебель показана условно.',
       model3dPromo: 'Ваш браузер не поддерживает 3D — показан рендер этой планировки.',
-      ctaWhatsApp: 'Обсудить эту планировку в WhatsApp',
+      ctaPrice: 'Узнать цену этой планировки',
       ctaViewing: 'Записаться на просмотр',
       ctaBooklet: 'Скачать презентацию (PDF)',
     },
@@ -417,7 +413,7 @@ export const translations: Record<Lang, Translations> = {
       resultTitleMortgage: 'Ориентировочный расчёт ипотеки',
       fullPaymentTitle: 'Единоразовая оплата 100%',
       fullPaymentNote:
-        'При 100% оплате действует минимальная фиксированная цена — 110 млн ₸ (выгода 10 млн ₸ относительно рассрочки с 30% ПВ). Оставьте заявку или напишите в WhatsApp для бронирования коттеджа.',
+        'При 100% оплате действует минимальная фиксированная цена — 110 млн ₸ (выгода 10 млн ₸ относительно рассрочки с 30% ПВ). Оставьте заявку — менеджер перезвонит и забронирует коттедж.',
       monthlyPayment: 'Ежемесячный платёж',
       paymentEvery1: 'Ежемесячный платёж',
       paymentEvery2: 'Платёж каждые 2 месяца',
@@ -429,7 +425,7 @@ export const translations: Record<Lang, Translations> = {
       disclaimer:
         'Расчёт носит предварительный характер и не является публичной офертой. Итоговые условия и индивидуальный график фиксируются в договоре.',
       ctaRequestSchedule: 'Получить точный расчёт',
-      ctaWhatsAppCalc: 'Отправить расчёт в WhatsApp',
+      ctaManager: 'Получить расчёт у менеджера',
     },
     location: {
       eyebrow: 'Локация и показ объекта',
@@ -465,7 +461,7 @@ export const translations: Record<Lang, Translations> = {
       formSubtitle: 'Оставьте контакты — менеджер отдела продаж свяжется с вами и согласует удобное время визита.',
       nameLabel: 'Ваше имя',
       namePlaceholder: 'Например, Арман',
-      phoneLabel: 'Телефон или WhatsApp',
+      phoneLabel: 'Телефон',
       phonePlaceholder: '+7 (777) 000-00-00',
       commentLabel: 'Комментарий или удобное время (необязательно)',
       commentPlaceholder: 'Например: интересует рассрочка 0%, хочу приехать в субботу в 14:00',
@@ -485,12 +481,10 @@ export const translations: Record<Lang, Translations> = {
       offerSuccess: 'Подарок закреплён за вами. Менеджер скоро позвонит.',
       successTitle: 'Заявка успешно отправлена',
       successDesc: 'Благодарим! Менеджер Apple Village скоро свяжется с вами для подтверждения просмотра.',
-      errorDesc: 'Не удалось отправить форму автоматически. Вы можете сразу написать нам в WhatsApp:',
-      whatsappFallback: 'Написать в WhatsApp (+7 777 586 2222)',
+      errorDesc: 'Не удалось отправить заявку. Проверьте интернет и нажмите кнопку ещё раз — мы перезвоним, как только её получим.',
     },
     footer: {
       tagline: 'Клубный коттеджный городок от застройщика QZNA Development. Алматинская область, с. Туздыбастау.',
-      salesOffice: 'Отдел продаж',
       downloadPdf: 'Скачать буклет (PDF)',
       rights: 'QZNA Development · КГ Apple Village',
       disclaimer: 'Информация на сайте носит ознакомительный характер и не является публичной офертой.',
@@ -499,17 +493,10 @@ export const translations: Record<Lang, Translations> = {
     privacy: {
       backHome: 'На главную',
     },
-    floatingWa: {
-      label: 'WhatsApp',
-      aria: 'Написать в WhatsApp по КГ Apple Village',
-    },
     stickyBar: {
       status: 'КГ Apple Village · Свободно 8 коттеджей',
       substatus: 'Рассрочка 0% от 30% ПВ · с. Туздыбастау',
-      call: 'Позвонить',
-      whatsapp: 'WhatsApp',
       request: 'Оставить заявку',
-      whatsappAria: 'Написать в WhatsApp по КГ Apple Village',
     },
     landing: {
       formTitle: 'Консультация по коттеджам',
@@ -544,6 +531,7 @@ export const translations: Record<Lang, Translations> = {
       calculator: 'Калькулятор',
       location: 'Орналасуы',
       bookViewing: 'Көруге жазылу',
+      request: 'Өтінім қалдыру',
     },
     hero: {
       eyebrow: 'QZNA Development · Тұздыбастау а. · Құлжа тас жолы',
@@ -701,7 +689,7 @@ export const translations: Record<Lang, Translations> = {
       model3dLoading: '3D-модель жүктелуде…',
       model3dNote: '3D-модель осы жоспардың жұмыс сызбалары бойынша жасалған. Жиһаз шартты түрде көрсетілген.',
       model3dPromo: 'Браузеріңіз 3D-ны қолдамайды — осы жоспардың рендері көрсетілген.',
-      ctaWhatsApp: 'Осы жоспарлауды WhatsApp-та талқылау',
+      ctaPrice: 'Осы жоспарлаудың бағасын білу',
       ctaViewing: 'Көруге жазылу',
       ctaBooklet: 'Таныстырылымды жүктеу (PDF)',
     },
@@ -734,7 +722,7 @@ export const translations: Record<Lang, Translations> = {
       resultTitleMortgage: 'Ипотеканың алдын ала есебі',
       fullPaymentTitle: 'Біржолғы 100% төлем',
       fullPaymentNote:
-        '100% төлем кезінде ең тиімді бекітілген баға — 110 млн ₸ (30% бөліп төлеумен салыстырғанда 10 млн ₸ үнемдеу). Коттеджді брондау үшін өтінім қалдырыңыз немесе WhatsApp-қа жазыңыз.',
+        '100% төлем кезінде ең тиімді бекітілген баға — 110 млн ₸ (30% бөліп төлеумен салыстырғанда 10 млн ₸ үнемдеу). Өтінім қалдырыңыз — менеджер хабарласып, коттеджді брондайды.',
       monthlyPayment: 'Ай сайынғы төлем',
       paymentEvery1: 'Ай сайынғы төлем',
       paymentEvery2: 'Әр 2 ай сайынғы төлем',
@@ -746,7 +734,7 @@ export const translations: Record<Lang, Translations> = {
       disclaimer:
         'Есептеу алдын ала сипатта болады және жария оферта болып табылмайды. Нақты шарттар шартта бекітіледі.',
       ctaRequestSchedule: 'Нақты есеп алу',
-      ctaWhatsAppCalc: 'Есепті WhatsApp-қа жіберу',
+      ctaManager: 'Есепті менеджерден алу',
     },
     location: {
       eyebrow: 'Орналасуы және нысанды көру',
@@ -782,7 +770,7 @@ export const translations: Record<Lang, Translations> = {
       formSubtitle: 'Байланыс деректеріңізді қалдырыңыз — сату бөлімінің менеджері хабарласып, ыңғайлы уақытты келіседі.',
       nameLabel: 'Атыңыз',
       namePlaceholder: 'Мысалы, Арман',
-      phoneLabel: 'Телефон немесе WhatsApp',
+      phoneLabel: 'Телефон',
       phonePlaceholder: '+7 (777) 000-00-00',
       commentLabel: 'Түсініктеме немесе ыңғайлы уақыт (міндетті емес)',
       commentPlaceholder: 'Мысалы: 0% бөліп төлеу қызықтырады, сенбі күні 14:00-де келгім келеді',
@@ -802,12 +790,10 @@ export const translations: Record<Lang, Translations> = {
       offerSuccess: 'Сыйлық сізге бекітілді. Менеджер жақында хабарласады.',
       successTitle: 'Өтінім сәтті жіберілді',
       successDesc: 'Рахмет! Apple Village менеджері жақын арада сізбен хабарласып, көру уақытын нақтылайды.',
-      errorDesc: 'Өтінімді автоматты түрде жіберу мүмкін болмады. Бізге бірден WhatsApp арқылы жаза аласыз:',
-      whatsappFallback: 'WhatsApp-қа жазу (+7 777 586 2222)',
+      errorDesc: 'Өтінімді жіберу мүмкін болмады. Интернетті тексеріп, батырманы қайта басыңыз — өтінімді алған соң хабарласамыз.',
     },
     footer: {
       tagline: 'QZNA Development құрылыс салушысының клубтық коттедж қалашығы. Алматы облысы, Тұздыбастау а.',
-      salesOffice: 'Сату бөлімі',
       downloadPdf: 'Буклетті жүктеу (PDF)',
       rights: 'QZNA Development · КГ Apple Village',
       disclaimer: 'Сайттағы ақпарат таныстыру сипатында берілген және жария оферта болып табылмайды.',
@@ -816,17 +802,10 @@ export const translations: Record<Lang, Translations> = {
     privacy: {
       backHome: 'Басты бетке',
     },
-    floatingWa: {
-      label: 'WhatsApp',
-      aria: 'Apple Village бойынша WhatsApp-қа жазу',
-    },
     stickyBar: {
       status: 'Apple Village · 8 бос коттедж бар',
       substatus: '30% ПВ-дан 0% бөліп төлеу · Тұздыбастау а.',
-      call: 'Қоңырау шалу',
-      whatsapp: 'WhatsApp',
       request: 'Өтінім қалдыру',
-      whatsappAria: 'Apple Village бойынша WhatsApp-қа жазу',
     },
     landing: {
       formTitle: 'Коттедждер бойынша кеңес',

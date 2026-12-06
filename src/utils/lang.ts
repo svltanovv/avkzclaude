@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { Lang } from './whatsapp'
+import type { Lang } from './site'
 
 /*
   One RU/KZ choice for the whole site: the main page, /landing and /privacy.

@@ -3,7 +3,7 @@ import { CircleHelp, Hand, Layers, MousePointerClick, Rotate3d, ZoomIn } from 'l
 import { PLAN_ROOMS, planHasMezzanine, type PlanId } from '../data/plans3d'
 import { mountPlan, type PlanSceneApi, type Level, type WallMode } from '../three/planScene'
 import { PLAN_GEOMETRY } from '../three/plans'
-import type { Lang } from '../utils/whatsapp'
+import type { Lang } from '../utils/site'
 import type { RoomZone } from '../data/floorplans'
 
 interface Plan3DViewerProps {
