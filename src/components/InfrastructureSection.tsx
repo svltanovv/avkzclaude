@@ -1,4 +1,5 @@
 import type React from 'react'
+import { useState } from 'react'
 import {
   BatteryCharging,
   Calendar,
@@ -12,6 +13,7 @@ import {
   Wifi,
 } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
+import { trackEvent } from '../utils/tracking'
 import poolAerialImg from '../assets/photos/pool-aerial.webp'
 import banyaSaunaImg from '../assets/photos/banya-sauna.webp'
 import parkAlleyImg from '../assets/photos/park-alley.webp'
@@ -48,6 +50,46 @@ const scrollToVideo = () => {
   el.classList.remove('video-flash')
   void el.offsetWidth
   el.classList.add('video-flash')
+}
+
+/*
+  Video tour: a poster with a Play button; the YouTube iframe is created only after the click.
+  A live iframe from page load showed through the lead popup on Android Chrome (it is its own compositor layer),
+  and it also cost YouTube's player scripts for visitors who never press Play.
+*/
+function VideoTourPlayer({ title }: { title: string }) {
+  const [playing, setPlaying] = useState(false)
+  const start = () => {
+    setPlaying(true)
+    trackEvent('video_tour_play', { video_id: YOUTUBE_SHORT_ID })
+  }
+  return (
+    <div id="video-tour-player" className="relative w-full max-w-[300px] sm:max-w-[320px] aspect-[9/16] scroll-mt-24 rounded-2xl overflow-hidden bg-[#141816] border border-[#171A18]/15 shadow-2xl shadow-black/15">
+      {playing ? (
+        <iframe
+          src={`https://www.youtube.com/embed/${YOUTUBE_SHORT_ID}?autoplay=1&rel=0&modestbranding=1&playsinline=1`}
+          title={title}
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          referrerPolicy="strict-origin-when-cross-origin"
+          allowFullScreen
+          className="absolute inset-0 w-full h-full border-0"
+        />
+      ) : (
+        <button type="button" onClick={start} aria-label={title} className="group absolute inset-0 w-full h-full cursor-pointer">
+          <img
+            src={`https://i.ytimg.com/vi/${YOUTUBE_SHORT_ID}/hqdefault.jpg`}
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+          <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/10 to-black/20" />
+          <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 grid place-items-center w-[72px] h-[72px] rounded-full bg-white/90 text-[#141816] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-transform group-hover:scale-105 group-active:scale-95">
+            <Play className="w-8 h-8 ml-1 fill-current" />
+          </span>
+        </button>
+      )}
+    </div>
+  )
 }
 
 export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureSectionProps) {
@@ -163,17 +205,7 @@ export function InfrastructureSection({ t, onBookViewingClick }: InfrastructureS
             </div>
 
             <div className="lg:col-span-5 flex justify-center">
-              <div id="video-tour-player" className="w-full max-w-[300px] sm:max-w-[320px] aspect-[9/16] scroll-mt-24 rounded-2xl overflow-hidden bg-[#141816] border border-[#171A18]/15 shadow-2xl shadow-black/15">
-                <iframe
-                  src={`https://www.youtube.com/embed/${YOUTUBE_SHORT_ID}?rel=0&modestbranding=1`}
-                  title={t.infra.videoTitle}
-                  loading="lazy"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  allowFullScreen
-                  className="w-full h-full border-0"
-                />
-              </div>
+              <VideoTourPlayer title={t.infra.videoTitle} />
             </div>
           </div>
         </div>

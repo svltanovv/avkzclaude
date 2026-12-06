@@ -108,6 +108,17 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 - `Footer.tsx` — ссылка «Политика обработки персональных данных» / «Дербес деректерді өңдеу саясаты» рядом с дисклеймером; на `/landing` — такая же маленькая ссылка внизу страницы (это документ, не способ связи).
 - Проверено 6.12.2026: `npm run build` без ошибок; `dist/index.html`, чанки `LandingPage-*.js` и `PrivacyPage-*.js` — без `wa.me`, `tel:`, `WhatsApp`. В `npm run dev` на 390×844: `/privacy` и `/privacy/` открываются, читаются без горизонтальной прокрутки, RU/KZ переключается, язык передаётся на `/landing`; во всех трёх формах ссылка в скобках ведёт на `/privacy` с `target="_blank"`, клик по ней не снимает галочку (ни одного клика по чекбоксу); на `/landing` в DOM нет `wa.me`, `tel:`, «WhatsApp», ссылки только на `/privacy`. Ограничение проверки: встроенный браузер Claude открывает `target="_blank"` в той же вкладке, поэтому открытие именно новой вкладки проверено по атрибутам, а не глазами.
 
+### Попап поверх видео и клавиатура на Android (ветка `popup-video-fix`, влита в `main`)
+Баг на Android Chrome: в открытом попапе «Скидка 10 000 000 ₸» просвечивал плеер YouTube Shorts из «Видеотура», а при открытой клавиатуре заголовок попапа налезал на картинку.
+- `InfrastructureSection.tsx` — iframe YouTube заменён на заглушку `VideoTourPlayer`: постер `https://i.ytimg.com/vi/<id>/hqdefault.jpg` (`loading="lazy"`, `object-cover`, тот же контейнер 9:16 `#video-tour-player`) и круглая кнопка Play по центру. iframe создаётся только после клика (`autoplay=1&rel=0&modestbranding=1&playsinline=1`), событие `video_tour_play` (`video_id`). Заодно скрипты YouTube больше не грузятся, пока видео не запустили.
+- `LeadPopup.tsx`:
+  - у подложки убран `backdrop-blur`, фон `#0B0F0D/80`;
+  - окно — отдельный слой: `isolation: isolate`, `transform: translateZ(0)` (в `index.css` анимация `offer-pop` теперь заканчивается на `translateZ(0)`, а не на `none`, иначе она перебивала бы этот transform);
+  - `busy()`: попап не показывается, пока в `#video-tour-player` есть iframe (видео запущено) или блок видео занимает экран (то же правило 20–80 % высоты, что и для формы `#viewing`); проверка повторяется каждые 8 с;
+  - клавиатура на телефоне: `visualViewport.height < 0.75 × «полная» высота` → абзац `offerText` скрыт, шапка компактнее (меньше отступы и заголовок 26 px в одну строку), окно не выше `visualViewport.height − 8px` и прокручивается внутри, подложка занимает ровно видимую область (окно стоит над клавиатурой и на iOS). Поле при фокусе прокручивается в центр (`scrollIntoView({block:'center'})`, через 300 мс — после появления клавиатуры). **Отличие от формулировки задачи:** «полная» высота — это наибольший `window.innerHeight`, замеченный с открытия попапа (сбрасывается при повороте экрана), а не текущий: с `interactive-widget=resizes-content` Android Chrome уменьшает `innerHeight` вместе с клавиатурой, и сравнение с текущим никогда бы не сработало.
+- `index.html` — `<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">`.
+- Проверено 6.12.2026: `npm run build` без ошибок; `dist/index.html` и чанк `LandingPage-*.js` без `wa.me`, `tel:`, `WhatsApp`, в DOM `/landing` тоже нет. В `npm run dev` на 390×844: вместо iframe постер с Play (картинка загрузилась, пропорции 9:16), после клика iframe с нужным `src` и событие `video_tour_play`; при запущенном видео попап за 40 с не открылся; попап поверх блока видео — в трёх точках окна верхний элемент принадлежит попапу, `backdrop-filter: none`, `isolation: isolate`. Клавиатура имитировалась уменьшением высоты окна до 480 и 400 px (портрет): абзац скрыт, шапка компактная, окно 392 px при видимых 400, прокручивается, поля имени и телефона видны после фокуса, галочка согласия и кнопка отправки доступны. **На настоящем Android Chrome не проверялось** — эмулятор не воспроизводит баг просвечивания слоёв и настоящую клавиатуру; проверить на телефоне после деплоя.
+
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
@@ -254,6 +265,9 @@ netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --mess
 - `privacy_link_av-consent`, `privacy_link_offer-consent`, `privacy_link_lp-consent` — ссылка «(политика)» в согласии основной формы, попапа и /landing.
 - `footer_privacy_link` — ссылка в подвале основного сайта.
 - `privacy_lang_ru`, `privacy_lang_kz`, `privacy_back_home`, `privacy_logo_home` — действия на странице /privacy.
+
+**Основной сайт: видео**
+- `video_tour_play` — нажатие Play в «Видеотуре» (`video_id`).
 
 **Основной сайт: попап**
 - `offer_popup_shown` (`via`: `timer` / `exit_intent`), `offer_popup_closed`, `offer_popup_submit`.

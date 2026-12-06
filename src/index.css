@@ -257,7 +257,8 @@ input[type="range"].av-range::-moz-range-thumb {
 @keyframes offer-fade { from { opacity: 0 } to { opacity: 1 } }
 @keyframes offer-pop {
   from { opacity: 0; transform: translateY(40px) scale(.94); }
-  to { opacity: 1; transform: none; }
+  /* ends on translateZ(0), not none: the window stays its own layer above the page (Android Chrome) */
+  to { opacity: 1; transform: translateZ(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   .offer-backdrop, .offer-pop { animation: none; }

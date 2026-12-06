@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FocusEvent, type FormEvent } from 'react'
 import { CheckCircle2, Gift, Send, X } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import type { Lang } from '../utils/whatsapp'
@@ -41,15 +41,18 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
     const start = performance.now()
     let timer = 0
 
-    // not now: the visitor is typing, or the request form is already on screen
+    // not now: the visitor is typing, the request form is on screen, or the video tour is playing / on screen
+    const onScreen = (el: HTMLElement | null) => {
+      if (!el) return false
+      const r = el.getBoundingClientRect()
+      return r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2
+    }
     const busy = () => {
       const a = document.activeElement
       if (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA')) return true
-      const form = document.getElementById('viewing')
-      if (form) {
-        const r = form.getBoundingClientRect()
-        if (r.top < innerHeight * 0.8 && r.bottom > innerHeight * 0.2) return true
-      }
+      if (onScreen(document.getElementById('viewing'))) return true
+      const video = document.getElementById('video-tour-player')
+      if (video && (video.querySelector('iframe') || onScreen(video))) return true
       return false
     }
     const show = (via: string) => {
@@ -90,6 +93,42 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
     }
   }, [open])
 
+  /*
+    Phone keyboard: visualViewport shrinks when it opens. The window then fits the visible area
+    (max height = visible height - 8px, scrolls inside), the offer paragraph hides and the header gets tighter.
+    The "full" height is the largest innerHeight seen: with interactive-widget=resizes-content
+    Android Chrome shrinks innerHeight together with the keyboard, so comparing to the current one would never fire.
+  */
+  const [vv, setVv] = useState<{ height: number; top: number; keyboard: boolean } | null>(null)
+  useEffect(() => {
+    const viewport = window.visualViewport
+    if (!open || !viewport) return
+    let fullHeight = window.innerHeight
+    const update = () => {
+      fullHeight = Math.max(fullHeight, window.innerHeight)
+      setVv({ height: viewport.height, top: viewport.offsetTop, keyboard: viewport.height < 0.75 * fullHeight })
+    }
+    const onRotate = () => { fullHeight = 0; window.setTimeout(update, 300) }
+    update()
+    viewport.addEventListener('resize', update)
+    viewport.addEventListener('scroll', update)
+    window.addEventListener('orientationchange', onRotate)
+    return () => {
+      viewport.removeEventListener('resize', update)
+      viewport.removeEventListener('scroll', update)
+      window.removeEventListener('orientationchange', onRotate)
+    }
+  }, [open])
+  const keyboard = !!vv?.keyboard
+  const isPhone = typeof window !== 'undefined' && window.matchMedia('(max-width: 639.98px)').matches
+
+  // the focused field goes to the middle of the window once the keyboard has opened
+  const centerField = (e: FocusEvent<HTMLFormElement>) => {
+    const el = e.target
+    if (!(el instanceof HTMLInputElement) || el.type === 'checkbox') return
+    window.setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 300)
+  }
+
   const close = () => {
     setOpen(false)
     if (status !== 'success') trackEvent('offer_popup_closed', { via: openedVia.current })
@@ -127,11 +166,16 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
       aria-modal="true"
       aria-label={L.offerTitle}
       onClick={close}
-      className="offer-backdrop fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-[#0B0F0D]/70 backdrop-blur-sm p-0 sm:p-6"
+      // no backdrop-blur: on Android Chrome a blurred layer let other layers (the YouTube iframe) show through
+      // on a phone the backdrop covers exactly the visible area, so the window sits right above the keyboard
+      style={isPhone && vv ? { top: vv.top, bottom: 'auto', height: vv.height } : undefined}
+      className="offer-backdrop fixed inset-0 z-[70] grid place-items-end sm:place-items-center bg-[#0B0F0D]/80 p-0 sm:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="offer-pop relative w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-[#141816] text-[#F6F4EF] border border-[#C9A96E]/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
+        // isolation + translateZ(0): the window is its own layer above everything on the page
+        style={{ isolation: 'isolate', transform: 'translateZ(0)', ...(isPhone && vv ? { maxHeight: `${Math.max(240, vv.height - 8)}px` } : {}) }}
+        className="offer-pop relative w-full sm:max-w-[440px] max-h-[92dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl bg-[#141816] text-[#F6F4EF] border border-[#C9A96E]/40 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)]"
       >
         <button
           type="button"
@@ -143,19 +187,20 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
         </button>
 
         {/* the gift */}
-        <div className="relative overflow-hidden px-6 pt-7 pb-5 sm:px-7 bg-[radial-gradient(120%_100%_at_50%_0%,#2A5243_0%,#173328_55%,#141816_100%)]">
+        {/* the gift; with the keyboard open the header is tighter and the paragraph is hidden */}
+        <div className={`relative overflow-hidden px-6 sm:px-7 bg-[radial-gradient(120%_100%_at_50%_0%,#2A5243_0%,#173328_55%,#141816_100%)] ${keyboard ? 'pt-4 pb-3 pr-14' : 'pt-7 pb-5'}`}>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A96E]/15 border border-[#C9A96E]/50 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#F2D9A2]">
             <Gift className="w-3.5 h-3.5" />
             {L.offerBadge}
           </span>
-          <div className="mt-3 font-display text-[34px] sm:text-[40px] font-bold leading-[1.02] text-[#F2D9A2]">
+          <div className={`font-display font-bold leading-[1.02] text-[#F2D9A2] ${keyboard ? 'mt-2 text-[26px]' : 'mt-3 text-[34px] sm:text-[40px]'}`}>
             {L.offerTitle}
           </div>
-          <div className="mt-1.5 text-lg sm:text-xl font-bold text-white leading-snug">{L.offerGift}</div>
-          <p className="mt-2 text-sm text-[#DCE3DF]/85 leading-snug">{L.offerText}</p>
+          <div className={`font-bold text-white leading-snug ${keyboard ? 'mt-1 text-base' : 'mt-1.5 text-lg sm:text-xl'}`}>{L.offerGift}</div>
+          {!keyboard && <p className="mt-2 text-sm text-[#DCE3DF]/85 leading-snug">{L.offerText}</p>}
         </div>
 
-        <div className="px-6 pb-6 pt-5 sm:px-7">
+        <div className={`px-6 sm:px-7 ${keyboard ? 'pb-4 pt-3' : 'pb-6 pt-5'}`}>
           {status === 'success' ? (
             <div className="rounded-2xl bg-[#1B332A] border border-[#C9A96E]/40 p-5 space-y-2">
               <div className="flex items-center gap-2 font-semibold text-[#F2D9A2]">
@@ -168,7 +213,7 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
               </button>
             </div>
           ) : (
-            <form onSubmit={submit} noValidate className="space-y-3.5">
+            <form onSubmit={submit} onFocus={centerField} noValidate className="space-y-3.5">
               <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none">
                 <label htmlFor="offer-website">Website</label>
                 <input id="offer-website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
