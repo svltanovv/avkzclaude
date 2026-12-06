@@ -1,7 +1,7 @@
 # Передача проекта — КГ Apple Village (лендинг)
 
 Отчёт о работе с момента слияния ветки `3d-plans` в `main` (это был fast-forward до коммита `e0f13ee`) по 6 декабря 2026.
-> **Ветка `cloudflare-pages`:** функция заявок перенесена с Netlify на Cloudflare Pages Functions (раздел 2а). В `main` пока остаётся вариант для Netlify. Деплоя на Cloudflare ещё не было.
+> **С 6.12.2026 `main` рассчитан на Cloudflare Pages:** в него влита ветка `polish`, функция заявок — `functions/api/submit-lead.ts` (`POST /api/submit-lead`), функции Netlify больше нет. Если Netlify снова соберёт `main`, сайт откроется, но форма заявок работать не будет. Деплоя на Cloudflare ещё не было.
 
 Правила проекта — в `CLAUDE.md` (площадь домов только 157 м² + терраса 32 м², тексты RU и KZ, и т. д.), их нужно соблюдать.
 
@@ -56,6 +56,22 @@
 - `README.md`, `.env.example` — хостинг и переменные описаны для Cloudflare.
 - `netlify.toml` и пакет `@netlify/functions` в `devDependencies` не трогал — на Cloudflare они не мешают; удалить, когда от Netlify откажутся окончательно.
 
+### Ветка `polish` (`1354ff7`, `d9d28ca`, `b3fca02`), влита в `main` fast-forward
+- `1354ff7` — удалён код интерактивного генплана: `src/services/lotsService.ts`, `src/data/lots.json`, выбор лота в `App.tsx` и плашка лота в форме, неиспользуемые тексты генплана в `translations.ts`, переменные Supabase из `.env.example`.
+- `d9d28ca` — слияние `cleanup-genplan` и `cloudflare-pages` (функция заявок на Cloudflare, см. выше).
+- `b3fca02` — фото и сканы планировок переведены в WebP (5,4 → 1,9 МБ).
+
+### Галочка согласия, Meta Pixel, Flatris (после слияния `polish`)
+- `src/components/ConsentCheckbox.tsx` (новый) — галочка «Согласен на обработку персональных данных» / «Жеке деректерді өңдеуге келісемін». По умолчанию **не отмечена**.
+- `LocationAndFormSection.tsx` и `LeadPopup.tsx` — без галочки заявка не отправляется: под галочкой появляется ошибка «Отметьте согласие, чтобы отправить заявку» / «Өтінімді жіберу үшін келісімді белгілеңіз» (как у телефона), запрос на сервер не уходит. Когда галочку ставят, ошибка исчезает.
+- `src/i18n/translations.ts` — ключи `location.consentLabel` и `location.consentRequired` (тип `Translations`, RU и KZ).
+- `src/utils/tracking.ts`:
+  - `initAnalytics`: если задан `VITE_FB_PIXEL_ID` (только цифры) — стандартный код Meta Pixel (`fbevents.js`, `fbq('init', id)` + `fbq('track', 'PageView')`); если задан `VITE_FLATRIS_CID` — подключается `https://app.flatris.com.ua/public/web.js?cid=<id>&hl=ru`;
+  - `trackEvent`: на событие `form_submit_success` (обе формы) вызывается `fbq('track', 'Lead')`, если пиксель загружен.
+  - Без переменных код пикселя и Flatris в сборку не попадает вовсе.
+- `.env.example`, `wrangler.toml`, разделы 2 и 2а — новые переменные `VITE_FB_PIXEL_ID`, `VITE_FLATRIS_CID` (значений в репозитории нет).
+- Проверено 6.12.2026: `npm run build` без ошибок. В `npm run dev` на мобильном экране (375×812) обе формы: без галочки — ошибка и ни одного запроса, с галочкой — заявка уходит (основная форма RU, «8 707 123 45 67» → `+77071234567`; попап KZ, `+77015554433`), после успешной отправки вызывается `fbq('track','Lead')`. Отдельная сборка с тестовыми ID подтвердила, что код пикселя и Flatris попадает в бандл. На настоящем ID пикселя и Flatris не проверялось.
+
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
@@ -70,6 +86,8 @@
   - `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID` — без первых двух функция работает в режиме dry-run;
   - необязательные `AMOCRM_CF_*` (ID пользовательских полей amoCRM для UTM, ClientID, лота, контекста кнопки);
   - `VITE_YM_ID`, `VITE_GA_ID` — Яндекс Метрика и GA4 (подставляются при сборке);
+  - `VITE_FB_PIXEL_ID` — Meta (Facebook) Pixel, только цифры (подставляется при сборке);
+  - `VITE_FLATRIS_CID` — ID клиента Flatris (подставляется при сборке);
   - `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` — использовались генпланом, сейчас не нужны.
 - Деплои делались **с локальной сборки через CLI**, чтобы не тратить минуты сборки Netlify:
   `netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --message "..."`.
@@ -80,7 +98,7 @@
 
 - Проект в Cloudflare **ещё не создан**, деплоя не было.
 - Чтобы развернуть: Cloudflare → Workers & Pages → Create → Pages → подключить репозиторий `svltanovv/avkzclaude`, ветка (`cloudflare-pages` или `main` после слияния), build command `npm run build`, output `dist`, переменная сборки `NODE_VERSION=20`. Папку `functions/` Cloudflare подхватит сам.
-- Секреты (Settings → Variables and Secrets): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Для аналитики — переменные сборки `VITE_YM_ID`, `VITE_GA_ID`.
+- Секреты (Settings → Variables and Secrets): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Для аналитики — переменные сборки `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID` (Meta Pixel), `VITE_FLATRIS_CID` (Flatris). Переменные `VITE_*` подставляются при сборке: после их изменения нужен новый деплой.
 - SPA: в `dist` нет `404.html`, поэтому Cloudflare Pages сам отдаёт `index.html` на любые пути (аналог редиректа из `netlify.toml`).
 - Логи dry-run-заявок: Cloudflare → проект → Deployments → нужный деплой → Functions → Real-time logs.
 - Проверено локально (6.12.2026): функцию вызывали напрямую тестовыми запросами с подменённым `fetch` — 405, 400, honeypot, 422 (короткий номер, пустое имя), dry-run («8 707 123 45 67» → `+77071234567`), режим amoCRM (сделка + примечание с IP, воронка, этап, поле UTM). Строгая проверка типов файла (`tsc --strict`) проходит, `npm run build` проходит. В настоящем рантайме Cloudflare (`wrangler pages dev`) не запускал — wrangler не установлен.
@@ -96,15 +114,16 @@
 1. **Заявки не доходят до amoCRM**: в Netlify нет переменных `AMOCRM_*`, функция принимает заявку, отвечает «ok» и только пишет её в лог функции (dry-run). Посетитель видит «успешно отправлено». Нужно задать переменные (scope: Functions) и проверить реальной заявкой.
 2. **Netlify заблокирован по кредитам** — новые деплои не проходят. После пуша в `main` автосборка тоже упрётся в этот лимит.
 3. На GitHub Pages не работает форма (см. выше).
-4. Метрика и GA4 не настроены (нет `VITE_YM_ID`, `VITE_GA_ID`) — события `trackEvent` никуда не уходят.
-5. Остатки генплана: `src/services/lotsService.ts`, `src/data/lots.json`, состояние `selectedLot` в `App.tsx` и плашка «выбранный лот» в форме — теперь ничто не выбирает лот, код можно удалить.
+4. Метрика, GA4, Meta Pixel и Flatris не настроены (нет `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID`, `VITE_FLATRIS_CID`) — события `trackEvent` никуда не уходят. Переменные `VITE_*` подставляются при сборке.
+5. ~~Остатки генплана~~ — удалены в ветке `polish` (`1354ff7`).
 6. В `translations.ts` и `src/data/floorplans.ts` остались неиспользуемые тексты (легенда планировок, экспликация, описание и преимущества вариантов, кнопка PDF у планировок) — можно почистить.
 7. Телефон: единственный неоднозначный случай — если человек без «+» наберёт «7 777 123 45 67» по одной цифре, поле покажет «777 712 34 56» (11-я цифра не влезет). С «+», с 8, вставкой или без кода — всё правильно.
 8. Скрипт, генерирующий `locationMapData.ts` из OpenStreetMap, не сохранён в репозитории.
 9. Сборка предупреждает о чанке > 500 КБ (three.js уже грузится лениво, основной бандл можно ещё дробить).
 10. Ветка `3d-plans` на GitHub осталась, хотя уже слита.
 11. Cloudflare Pages: проект не создан, секреты не заданы, функция не проверена в настоящем рантайме Cloudflare (только локальный вызов). После развёртывания отправить одну тестовую заявку и проверить логи / amoCRM.
-12. В ветке `cloudflare-pages` функции Netlify больше нет: если собрать эту ветку на Netlify, форма перестанет работать. До слияния в `main` Netlify продолжает собирать `main` со старой функцией.
+12. В `main` функции Netlify больше нет: если Netlify соберёт `main` (автосборка включена, но сейчас блокируется кредитами), форма заявок там перестанет работать. Рабочий хостинг теперь — Cloudflare Pages (раздел 2а); Netlify-сайт стоит отключить от репозитория или удалить, когда Cloudflare заработает.
+13. Под кнопкой формы остался текст «Нажимая кнопку, вы соглашаетесь на обработку…» — теперь согласие даётся галочкой, текст можно убрать или переписать.
 
 ## 5. Решения: что просил заказчик и что решено самостоятельно
 

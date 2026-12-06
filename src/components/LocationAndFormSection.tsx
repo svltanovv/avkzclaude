@@ -5,6 +5,7 @@ import { trackEvent } from '../utils/tracking'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
 import { PhoneInput } from './PhoneInput'
+import { ConsentCheckbox } from './ConsentCheckbox'
 import {
   SALES_PHONE_DISPLAY,
   SALES_PHONE_RAW,
@@ -34,6 +35,8 @@ export function LocationAndFormSection({
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [phoneBad, setPhoneBad] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const [consentBad, setConsentBad] = useState(false)
 
   useEffect(() => {
     if (prefilledComment) {
@@ -46,11 +49,12 @@ export function LocationAndFormSection({
 
     const badPhone = !isValidNational(phone)
     setPhoneBad(badPhone)
-    if (!name.trim() || badPhone) {
+    setConsentBad(!consent)
+    if (!name.trim() || badPhone || !consent) {
       trackEvent('form_validation_error', {
         form: 'viewing_request',
       })
-      if (!badPhone) setStatus('error')
+      if (!name.trim() && !badPhone) setStatus('error')
       return
     }
 
@@ -284,6 +288,18 @@ export function LocationAndFormSection({
                     className="w-full rounded-xl border border-[#171A18]/15 bg-[#FBF9F5] px-4 py-3 text-sm text-[#171A18] placeholder:text-[#989A96] focus:border-[#1B332A] focus:outline-none focus:ring-2 focus:ring-[#1B332A]/15 resize-none"
                   />
                 </div>
+
+                <ConsentCheckbox
+                  id="av-consent"
+                  checked={consent}
+                  onChange={(c) => {
+                    setConsent(c)
+                    if (c) setConsentBad(false)
+                  }}
+                  invalid={consentBad}
+                  label={t.location.consentLabel}
+                  error={t.location.consentRequired}
+                />
 
                 {status === 'error' && (
                   <div className="rounded-xl bg-[#FDF2EE] border border-[#C76C54]/30 p-4 text-xs text-[#7D3624] space-y-2.5">

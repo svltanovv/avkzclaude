@@ -3,7 +3,19 @@ declare global {
     ym?: (...args: unknown[]) => void
     gtag?: (...args: unknown[]) => void
     dataLayer?: Array<Record<string, unknown>>
+    fbq?: FbqFn
+    _fbq?: FbqFn
   }
+}
+
+/** Meta Pixel queue function (the shape the standard snippet creates) */
+interface FbqFn {
+  (...args: unknown[]): void
+  callMethod?: (...args: unknown[]) => void
+  queue: unknown[][]
+  push: FbqFn
+  loaded: boolean
+  version: string
 }
 
 export interface UtmPayload {
@@ -126,6 +138,36 @@ export function initAnalytics(): void {
     window.gtag('js', new Date())
     window.gtag('config', cleanGaId)
   }
+
+  // Meta (Facebook) Pixel: the standard snippet — fbq init + PageView
+  const fbPixelId = (import.meta.env.VITE_FB_PIXEL_ID as string | undefined)?.trim()
+  if (fbPixelId && /^\d+$/.test(fbPixelId) && !window.fbq) {
+    const fbq = function (...args: unknown[]) {
+      if (fbq.callMethod) fbq.callMethod(...args)
+      else fbq.queue.push(args)
+    } as FbqFn
+    fbq.push = fbq
+    fbq.loaded = true
+    fbq.version = '2.0'
+    fbq.queue = []
+    window.fbq = fbq
+    if (!window._fbq) window._fbq = fbq
+    const script = document.createElement('script')
+    script.async = true
+    script.src = 'https://connect.facebook.net/en_US/fbevents.js'
+    document.head.appendChild(script)
+    fbq('init', fbPixelId)
+    fbq('track', 'PageView')
+  }
+
+  // Flatris widget
+  const flatrisCid = (import.meta.env.VITE_FLATRIS_CID as string | undefined)?.trim()
+  if (flatrisCid) {
+    const script = document.createElement('script')
+    script.async = true
+    script.src = `https://app.flatris.com.ua/public/web.js?cid=${encodeURIComponent(flatrisCid)}&hl=ru`
+    document.head.appendChild(script)
+  }
 }
 
 export function trackEvent(eventName: string, params: Record<string, unknown> = {}): void {
@@ -145,6 +187,10 @@ export function trackEvent(eventName: string, params: Record<string, unknown> = 
 
   if (typeof window.gtag === 'function') {
     window.gtag('event', eventName, payload)
+  }
+
+  if (eventName === 'form_submit_success' && typeof window.fbq === 'function') {
+    window.fbq('track', 'Lead')
   }
 }
 

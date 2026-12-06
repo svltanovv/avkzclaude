@@ -12,6 +12,7 @@
 #   AMOCRM_PIPELINE_ID, AMOCRM_STATUS_ID            — optional: pipeline and stage for new leads
 #   AMOCRM_CF_*                                     — optional amoCRM custom field IDs (see .env.example)
 #   VITE_YM_ID, VITE_GA_ID                          — analytics, needed at build time (build variables)
+#   VITE_FB_PIXEL_ID, VITE_FLATRIS_CID              — Meta Pixel and Flatris widget, also build variables
 
 name = "avkzclaude"
 pages_build_output_dir = "dist"

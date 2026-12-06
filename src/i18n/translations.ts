@@ -159,6 +159,8 @@ export interface Translations {
     privacyNote: string
     phoneHint: string
     phoneInvalid: string
+    consentLabel: string
+    consentRequired: string
     offerBadge: string
     offerTitle: string
     offerGift: string
@@ -449,6 +451,8 @@ export const translations: Record<Lang, Translations> = {
       privacyNote: 'Нажимая кнопку, вы соглашаетесь на обработку контактных данных для связи отделом продаж QZNA Development.',
       phoneHint: 'Код +7 уже стоит — просто наберите номер, восьмёрка не нужна',
       phoneInvalid: 'Проверьте номер: нужно 10 цифр после +7',
+      consentLabel: 'Согласен на обработку персональных данных',
+      consentRequired: 'Отметьте согласие, чтобы отправить заявку',
       offerBadge: 'Только при заявке с сайта',
       offerTitle: 'Скидка 10 000 000 ₸',
       offerGift: 'Предчистовая отделка — в подарок',
@@ -737,6 +741,8 @@ export const translations: Record<Lang, Translations> = {
       privacyNote: 'Түймені басу арқылы QZNA Development сату бөлімімен байланыс үшін деректерді өңдеуге келісесіз.',
       phoneHint: '+7 коды тұр — нөмірді тере беріңіз, 8 керек емес',
       phoneInvalid: 'Нөмірді тексеріңіз: +7-ден кейін 10 сан болуы керек',
+      consentLabel: 'Жеке деректерді өңдеуге келісемін',
+      consentRequired: 'Өтінімді жіберу үшін келісімді белгілеңіз',
       offerBadge: 'Тек сайттағы өтінім бойынша',
       offerTitle: '10 000 000 ₸ жеңілдік',
       offerGift: 'Тазалау алдындағы әрлеу — сыйлыққа',

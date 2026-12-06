@@ -6,6 +6,7 @@ import { leadAlreadySent, sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
 import { trackEvent } from '../utils/tracking'
 import { PhoneInput } from './PhoneInput'
+import { ConsentCheckbox } from './ConsentCheckbox'
 
 /*
   The gift offer pops up once per visit:
@@ -28,6 +29,8 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
   const [phone, setPhone] = useState('')
   const [phoneBad, setPhoneBad] = useState(false)
   const [nameBad, setNameBad] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const [consentBad, setConsentBad] = useState(false)
   const [website, setWebsite] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const openedVia = useRef('timer')
@@ -97,7 +100,8 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
     const badName = !name.trim()
     setPhoneBad(badPhone)
     setNameBad(badName)
-    if (badPhone || badName) return
+    setConsentBad(!consent)
+    if (badPhone || badName || !consent) return
     setStatus('submitting')
     const context = `offer_popup_${openedVia.current}`
     const ok = await sendLead({
@@ -199,6 +203,16 @@ export function LeadPopup({ lang, t }: { lang: Lang; t: Translations }) {
                   {phoneBad ? L.phoneInvalid : L.phoneHint}
                 </p>
               </div>
+
+              <ConsentCheckbox
+                id="offer-consent"
+                dark
+                checked={consent}
+                onChange={(c) => { setConsent(c); if (c) setConsentBad(false) }}
+                invalid={consentBad}
+                label={L.consentLabel}
+                error={L.consentRequired}
+              />
 
               {status === 'error' && <p className="text-xs text-[#F0A08A]">{L.errorDesc}</p>}
 
