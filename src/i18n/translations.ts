@@ -192,6 +192,23 @@ export interface Translations {
     request: string
     whatsappAria: string
   }
+  /** the short ad page /landing: the form is the only way to get in touch, no phone or WhatsApp texts here */
+  landing: {
+    formTitle: string
+    formSubtitle: string
+    phoneLabel: string
+    cta: string
+    submitting: string
+    success: string
+    error: string
+    retry: string
+    sticky: string
+    benefitsTitle: string
+    benefits: Array<{ icon: 'location' | 'home' | 'pool' | 'banya' | 'shield' | 'percent'; value: string; label: string }>
+    photosTitle: string
+    photoAlts: string[]
+    footer: string
+  }
 }
 
 export const translations: Record<Lang, Translations> = {
@@ -484,6 +501,29 @@ export const translations: Record<Lang, Translations> = {
       request: 'Оставить заявку',
       whatsappAria: 'Написать в WhatsApp по КГ Apple Village',
     },
+    landing: {
+      formTitle: 'Консультация по коттеджам',
+      formSubtitle: 'Оставьте имя и телефон — менеджер свяжется с вами.',
+      phoneLabel: 'Телефон',
+      cta: 'Получить консультацию',
+      submitting: 'Отправляем...',
+      success: 'Спасибо, мы свяжемся с вами',
+      error: 'Не удалось отправить, попробуйте ещё раз',
+      retry: 'Отправить ещё раз',
+      sticky: 'Оставить заявку',
+      benefitsTitle: 'Почему Apple Village',
+      benefits: [
+        { icon: 'location', value: '5 мин', label: 'до ТРЦ Aport Mall East, 10 мин до аэропорта' },
+        { icon: 'home', value: '157 м² + терраса 32 м²', label: '3 спальни + кабинет, 2 с/у + хамам' },
+        { icon: 'pool', value: '200 м²', label: 'Всесезонный отапливаемый бассейн' },
+        { icon: 'banya', value: '2 бани', label: 'Мужская и женская бани' },
+        { icon: 'shield', value: '2 КПП · 24/7', label: 'Многоуровневая безопасность' },
+        { icon: 'percent', value: '0% на 1 год', label: 'Рассрочка от 30% ПВ и ипотека' },
+      ],
+      photosTitle: 'Фото городка',
+      photoAlts: ['Бассейн с видом на горы', 'Баня', 'Парк-аллея', 'Детская площадка', 'Терраса коттеджа', 'Фасад коттеджа'],
+      footer: '© QZNA Development · КГ Apple Village · с. Туздыбастау',
+    },
   },
   kz: {
     nav: {
@@ -773,6 +813,29 @@ export const translations: Record<Lang, Translations> = {
       whatsapp: 'WhatsApp',
       request: 'Өтінім қалдыру',
       whatsappAria: 'Apple Village бойынша WhatsApp-қа жазу',
+    },
+    landing: {
+      formTitle: 'Коттедждер бойынша кеңес',
+      formSubtitle: 'Атыңыз бен телефоныңызды қалдырыңыз — менеджер сізбен хабарласады.',
+      phoneLabel: 'Телефон',
+      cta: 'Кеңес алу',
+      submitting: 'Жіберілуде...',
+      success: 'Рахмет, біз сізбен хабарласамыз',
+      error: 'Жіберу мүмкін болмады, қайтадан көріңіз',
+      retry: 'Қайтадан жіберу',
+      sticky: 'Өтінім қалдыру',
+      benefitsTitle: 'Неліктен Apple Village',
+      benefits: [
+        { icon: 'location', value: '5 мин', label: 'Aport Mall East СО-на дейін, әуежайға 10 мин' },
+        { icon: 'home', value: '157 м² + 32 м² терраса', label: '3 жатын + кабинет, 2 с/у + хамам' },
+        { icon: 'pool', value: '200 м²', label: 'Жыл бойы жылытылатын бассейн' },
+        { icon: 'banya', value: '2 монша', label: 'Ерлер және әйелдер моншасы' },
+        { icon: 'shield', value: '2 БӨП · 24/7', label: 'Көпдеңгейлі қауіпсіздік' },
+        { icon: 'percent', value: '0% · 1 жыл', label: '30% бастапқы жарна және ипотека' },
+      ],
+      photosTitle: 'Қалашық фотолары',
+      photoAlts: ['Тауға қарайтын бассейн', 'Монша', 'Саябақ-аллея', 'Балалар алаңы', 'Коттедж террасасы', 'Коттедж қасбеті'],
+      footer: '© QZNA Development · Apple Village · Тұздыбастау а.',
     },
   },
 }

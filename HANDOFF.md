@@ -72,6 +72,23 @@
 - `.env.example`, `wrangler.toml`, разделы 2 и 2а — новые переменные `VITE_FB_PIXEL_ID`, `VITE_FLATRIS_CID` (значений в репозитории нет).
 - Проверено 6.12.2026: `npm run build` без ошибок. В `npm run dev` на мобильном экране (375×812) обе формы: без галочки — ошибка и ни одного запроса, с галочкой — заявка уходит (основная форма RU, «8 707 123 45 67» → `+77071234567`; попап KZ, `+77015554433`), после успешной отправки вызывается `fbq('track','Lead')`. Отдельная сборка с тестовыми ID подтвердила, что код пикселя и Flatris попадает в бандл. На настоящем ID пикселя и Flatris не проверялось.
 
+### Ветка `landing-page` — рекламная страница /landing (в `main` не влита)
+- **Адрес:** `/landing` (и `/landing/`). Основной сайт на `/` не менялся.
+- `src/App.tsx` — если `location.pathname` равен `/landing` или `/landing/`, рендерится `LandingPage`, иначе обычный сайт (`MainSite`). `LandingPage` грузится отдельным чанком (`React.lazy`, ~10 КБ), поэтому основной сайт её код не скачивает.
+- `public/_redirects` — `/landing /index.html 200` и `/landing/ /index.html 200` (Cloudflare Pages; на Netlify и так стоит общий редирект из `netlify.toml`).
+- `src/components/LandingPage.tsx` — мобильная страница:
+  - первый экран: фото (вид на городок сверху), заголовок и подзаголовок из текстов hero (157 м² + терраса 32 м², «самый близкий к Алматы»), сразу под ними **единственная форма**: имя, телефон (`PhoneInput`, +7), галочка согласия, кнопка «Получить консультацию» / «Кеңес алу»; под формой четыре карточки из hero (39 домов, 157 м², 6 соток, 0% на 1 год);
+  - 6 преимуществ с иконками («5 мин до Aport Mall East, 10 мин до аэропорта», «157 м² + терраса 32 м²», бассейн 200 м², 2 бани, 2 КПП 24/7, рассрочка 0%) — из существующих текстов;
+  - полоса из 6 фото (листается пальцем);
+  - закреплённая кнопка «Оставить заявку» внизу — только прокручивает к форме и ставит курсор в поле имени; после отправки заявки исчезает;
+  - переключатель RU/KZ как на основном сайте;
+  - `<meta name="robots" content="noindex, nofollow">` добавляется при открытии страницы.
+- На `/landing` **нет** номера телефона, ссылок `tel:` и `wa.me`, слова «WhatsApp», `StickyActionBar`, `FloatingWhatsApp`, `LeadPopup`. При ошибке отправки — «Не удалось отправить, попробуйте ещё раз» и кнопка повтора, без WhatsApp. Подпись поля — просто «Телефон».
+- Заявка: `sendLead` с `buttonContext: 'landing_form'` (в amoCRM видно в примечании «Контекст кнопки/формы»). После успеха — «Спасибо, мы свяжемся с вами» / «Рахмет, біз сізбен хабарласамыз».
+- Meta Pixel на `/landing`: `PageView` при загрузке (общий `initAnalytics`), `ViewContent` (`content_name: landing_form`) когда форма впервые видна наполовину, `Lead` один раз при успешной отправке (повторные нажатия во время отправки и после успеха игнорируются). Новая функция `trackPixel` в `src/utils/tracking.ts`.
+- `src/i18n/translations.ts` — блок `landing` (тип `Translations`, RU и KZ).
+- Проверено 6.12.2026: `npm run build` без ошибок; `/landing` открывается в `npm run dev` и `npm run preview` (200, рендерится лендинг, robots = noindex). В мобильном режиме 390×844: кнопка формы заканчивается на 533 px — видна без прокрутки; без галочки — ошибка, запросов нет; с галочкой — одна заявка `+77071234567`, `landing_form`; ошибка сервера — текст и повтор, повтор успешен; `fbq`: `ViewContent` один раз, `Lead` один раз; `dataLayer`: `form_in_view`, `scroll_25/50/75/100` по одному разу, `form_validation_error`, `form_submit_error`, `form_submit_success` с `form: landing`. `grep` по `dist/index.html` и чанку `LandingPage-*.js` — нет `wa.me`, `tel:`, `WhatsApp`; в DOM и `document.body.innerText` страницы — тоже нет, ссылок на странице нет вообще. (Общий бандл `index-*.js` эти строки содержит — это код основного сайта, на `/landing` он скачивается, но не показывается.) С настоящим ID пикселя не проверялось — вместо `fbq` стояла заглушка.
+
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
@@ -124,6 +141,9 @@
 11. Cloudflare Pages: проект не создан, секреты не заданы, функция не проверена в настоящем рантайме Cloudflare (только локальный вызов). После развёртывания отправить одну тестовую заявку и проверить логи / amoCRM.
 12. В `main` функции Netlify больше нет: если Netlify соберёт `main` (автосборка включена, но сейчас блокируется кредитами), форма заявок там перестанет работать. Рабочий хостинг теперь — Cloudflare Pages (раздел 2а); Netlify-сайт стоит отключить от репозитория или удалить, когда Cloudflare заработает.
 13. Под кнопкой формы остался текст «Нажимая кнопку, вы соглашаетесь на обработку…» — теперь согласие даётся галочкой, текст можно убрать или переписать.
+
+14. `/landing` скачивает и код основного сайта (`index-*.js`, ~136 КБ gzip), потому что переключение сделано в `App.tsx`, как просили. Для скорости рекламной страницы основной сайт можно тоже вынести в отдельный чанк (тогда на `/` добавится один короткий запрос).
+15. В `index.html` (meta description и og:description) указано «169 м²» — по правилам проекта должно быть 157 м² + терраса 32 м². Не правил, это общий файл основного сайта.
 
 ## 5. Решения: что просил заказчик и что решено самостоятельно
 
@@ -193,3 +213,31 @@ netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --mess
 ```
 
 В `main` (вариант для Netlify) функцию заявок можно проверить локально через `netlify dev` (без `AMOCRM_*` в `.env` работает dry-run); в ветке `cloudflare-pages` — через `npx wrangler pages dev dist` (см. выше).
+
+## 7. События аналитики (для целей в Яндекс Метрике и GA4)
+
+Все события идут через `trackEvent` в `window.dataLayer`, в Метрику (`reachGoal`, если задан `VITE_YM_ID`) и в GA4 (`gtag('event')`, если задан `VITE_GA_ID`). Цели в Метрике заводить типа «JavaScript-событие» с этими идентификаторами.
+
+**Заявки (главные цели)**
+- `form_submit_success` — заявка принята сервером; параметр `form`: `viewing_request` (основная форма), `offer_popup` (попап с подарком), `landing` (/landing). Вместе с ним уходит `fbq('track','Lead')`.
+- `form_submit_error` — сервер не принял заявку.
+- `form_validation_error` — нажали «Отправить», но не заполнено имя / телефон / нет галочки.
+
+**Только /landing**
+- `form_in_view` — форма впервые видна (раз за визит); вместе с ним `fbq('track','ViewContent')`.
+- `scroll_25`, `scroll_50`, `scroll_75`, `scroll_100` — глубина прокрутки, каждое раз за визит.
+- `landing_form_submit` — нажатие кнопки «Получить консультацию».
+- `landing_sticky_to_form` — нажатие нижней кнопки «Оставить заявку».
+- `landing_lang_ru`, `landing_lang_kz` — переключение языка.
+
+**Основной сайт: попап**
+- `offer_popup_shown` (`via`: `timer` / `exit_intent`), `offer_popup_closed`, `offer_popup_submit`.
+
+**Основной сайт: клики (`data-track`, событие = идентификатор)**
+- Заявки и просмотр: `header_book_viewing`, `hero_book_viewing`, `mobile_menu_book_viewing`, `floorplan_book_viewing`, `video_tour_book_viewing`, `sticky_bar_request`, `form_viewing_submit`, `calc_request_schedule`.
+- Телефон: `header_phone_click`, `mobile_menu_phone_click`, `location_phone_click`, `footer_phone_click`, `sticky_bar_phone_click`.
+- WhatsApp: `whatsapp_floating`, `whatsapp_sticky_bar`, `whatsapp_floorplans`, `whatsapp_calc_inquiry`, `whatsapp_footer`, `whatsapp_after_form_success`, `whatsapp_form_error_fallback`.
+- PDF: `pdf_download_hero`, `pdf_download_footer`.
+- Прочее: `hero_choose_plan`, `header_logo_click`, `nav_*`, `mobile_nav_*`, `lang_switch_ru`, `lang_switch_kz`, `location_open_yandex_maps`, `video_tour_scroll_to_video`, `floorplan_tab_*`, `floorplan_toggle_pins`, `house3d_level_*`, `house3d_walls_*`, `constructive_tab_*`, `constructive_orbit_*`, `calc_mode_installment`, `calc_mode_mortgage`, `calc_dp_*`, `calc_freq_*`, `calc_rate_change`, `calc_term_mortgage_change`.
+
+**Meta Pixel** (если задан `VITE_FB_PIXEL_ID`): `PageView` на каждой странице, `ViewContent` на /landing, `Lead` после любой успешной заявки.

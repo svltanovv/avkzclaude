@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { translations } from './i18n/translations'
 import type { Lang } from './utils/whatsapp'
 import { Header } from './components/Header'
@@ -13,7 +13,23 @@ import { StickyActionBar } from './components/StickyActionBar'
 import { LeadPopup } from './components/LeadPopup'
 import { useScrollReveal } from './hooks/useScrollReveal'
 
+// the short ad page /landing is its own chunk, so the main site does not load it
+const LandingPage = lazy(() => import('./components/LandingPage').then((m) => ({ default: m.LandingPage })))
+
+const isLandingPath = () => /^\/landing\/?$/.test(window.location.pathname)
+
 export default function App() {
+  if (isLandingPath()) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#141816]" />}>
+        <LandingPage />
+      </Suspense>
+    )
+  }
+  return <MainSite />
+}
+
+function MainSite() {
   const [lang, setLang] = useState<Lang>('ru')
   const [prefilledComment, setPrefilledComment] = useState<string>('')
   const [buttonContext, setButtonContext] = useState<string>('viewing_form_direct')

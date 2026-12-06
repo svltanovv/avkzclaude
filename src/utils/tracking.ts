@@ -194,6 +194,13 @@ export function trackEvent(eventName: string, params: Record<string, unknown> = 
   }
 }
 
+/** a standard Meta Pixel event (ViewContent, Lead…), only when the pixel is loaded */
+export function trackPixel(eventName: string, params?: Record<string, unknown>): void {
+  if (typeof window.fbq !== 'function') return
+  if (params) window.fbq('track', eventName, params)
+  else window.fbq('track', eventName)
+}
+
 let trackingInstalled = false
 
 /**
