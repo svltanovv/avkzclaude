@@ -1,7 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, ExternalLink, Gift, MapPin, Phone, Send, X } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Gift, MapPin, Phone, Send } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
-import type { Lot } from '../services/lotsService'
 import { trackEvent } from '../utils/tracking'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
@@ -18,8 +17,6 @@ import { WhatsAppIcon } from './WhatsAppIcon'
 interface LocationAndFormSectionProps {
   lang: Lang
   t: Translations
-  selectedLot: Lot | null
-  onClearLot: () => void
   prefilledComment: string
   buttonContext: string
 }
@@ -27,8 +24,6 @@ interface LocationAndFormSectionProps {
 export function LocationAndFormSection({
   lang,
   t,
-  selectedLot,
-  onClearLot,
   prefilledComment,
   buttonContext,
 }: LocationAndFormSectionProps) {
@@ -54,7 +49,6 @@ export function LocationAndFormSection({
     if (!name.trim() || badPhone) {
       trackEvent('form_validation_error', {
         form: 'viewing_request',
-        ...(selectedLot ? { lot_id: selectedLot.id } : {}),
       })
       if (!badPhone) setStatus('error')
       return
@@ -66,7 +60,6 @@ export function LocationAndFormSection({
       name,
       phoneDigits: phone,
       comment,
-      lotId: selectedLot?.id,
       buttonContext: context,
       lang,
       website,
@@ -74,7 +67,6 @@ export function LocationAndFormSection({
     trackEvent(ok ? 'form_submit_success' : 'form_submit_error', {
       form: 'viewing_request',
       button_context: context,
-      ...(selectedLot ? { lot_id: selectedLot.id } : {}),
     })
     if (!ok) {
       setStatus('error')
@@ -88,8 +80,8 @@ export function LocationAndFormSection({
 
   const waFallbackText =
     lang === 'kz'
-      ? `Сәлеметсіз бе! Apple Village коттедж қалашығын көруге жазылғым келеді${selectedLot ? ` (учаске ${selectedLot.id})` : ''}.`
-      : `Здравствуйте! Хочу записаться на просмотр коттеджного городка Apple Village${selectedLot ? ` (участок ${selectedLot.id})` : ''}.`
+      ? `Сәлеметсіз бе! Apple Village коттедж қалашығын көруге жазылғым келеді.`
+      : `Здравствуйте! Хочу записаться на просмотр коттеджного городка Apple Village.`
 
   return (
     <section id="location" className="py-16 sm:py-24 bg-[#F6F4EF]">
@@ -195,24 +187,6 @@ export function LocationAndFormSection({
               </p>
             </div>
 
-            {selectedLot && (
-              <div className="mb-5 flex items-center justify-between gap-3 rounded-2xl bg-[#1B332A]/6 border border-[#1B332A]/20 px-4 py-3 text-xs">
-                <div>
-                  <span className="text-[#575C58]">{t.location.selectedLotLabel}: </span>
-                  <span className="font-semibold text-[#1B332A]">
-                    №{selectedLot.number} (уч. {selectedLot.plotNumber} · {selectedLot.id}) · 157 м² + 32 м² терраса · 6 сот.
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={onClearLot}
-                  className="inline-flex items-center gap-1 text-[#6E726E] hover:text-[#171A18] cursor-pointer"
-                >
-                  <span>{t.location.clearLot}</span>
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
 
             {status === 'success' ? (
               <div className="rounded-2xl bg-[#E6F1EB] border border-[#1B332A]/25 p-6 space-y-3">
@@ -331,7 +305,6 @@ export function LocationAndFormSection({
                   type="submit"
                   disabled={status === 'submitting'}
                   data-track="form_viewing_submit"
-                  data-lot-id={selectedLot?.id ?? ''}
                   className="btn-cta btn-pulse w-full inline-flex items-center justify-center gap-2 rounded-full disabled:opacity-60 text-sm py-3.5 px-6 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />

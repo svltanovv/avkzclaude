@@ -1,11 +1,9 @@
 import type { Lang } from '../utils/whatsapp'
-import type { LotFeatureKey, LotStatus } from '../services/lotsService'
 
 export interface Translations {
   nav: {
     about: string
     infrastructure: string
-    masterplan: string
     constructive: string
     floorplans: string
     calculator: string
@@ -51,49 +49,6 @@ export interface Translations {
       title: string
       detail: string
     }>
-  }
-  masterplan: {
-    eyebrow: string
-    title: string
-    subtitle: string
-    sourceLocalNote: string
-    sourceLiveNote: string
-    filters: {
-      all: string
-      available: string
-      reserved: string
-      sold: string
-    }
-    statuses: Record<LotStatus, string>
-    features: Record<LotFeatureKey, string>
-    map: {
-      kuldzhinka: string
-      office: string
-      guard: string
-      guestParking: string
-      street: string
-      poolSaunas: string
-      sportPlayground: string
-      parkAlley: string
-      plotShort: string
-      scrollHint: string
-      quickAvailable: string
-    }
-    detail: {
-      lotPrefix: string
-      totalArea: string
-      livingArea: string
-      terrace: string
-      landArea: string
-      purpose: string
-      locationFeature: string
-      paymentNote: string
-      ctaBookLot: string
-      ctaWhatsAppLot: string
-      soldNote: string
-      reservedNote: string
-      selectPrompt: string
-    }
   }
   constructive: {
     eyebrow: string
@@ -193,8 +148,6 @@ export interface Translations {
     }
     formTitle: string
     formSubtitle: string
-    selectedLotLabel: string
-    clearLot: string
     nameLabel: string
     namePlaceholder: string
     phoneLabel: string
@@ -244,7 +197,6 @@ export const translations: Record<Lang, Translations> = {
     nav: {
       about: 'О городке',
       infrastructure: 'Инфраструктура',
-      masterplan: 'Генплан',
       constructive: 'Конструктив',
       floorplans: 'Планировки',
       calculator: 'Калькулятор',
@@ -354,61 +306,6 @@ export const translations: Record<Lang, Translations> = {
           detail: 'Юридически чисто: дом можно оформить в ипотеку или залог и без проблем перепродать.',
         },
       ],
-    },
-    masterplan: {
-      eyebrow: 'Интерактивный генплан · 39 участков',
-      title: 'Выберите свой коттедж на плане городка',
-      subtitle:
-        'Две симметричные линии коттеджей вдоль широкой внутренней аллеи с прямым выходом к бассейну и парковой зоне. Нажмите на участок, чтобы посмотреть детали и запросить цену.',
-      sourceLocalNote: 'Актуальность статусов уточняйте в отделе продаж',
-      sourceLiveNote: 'Статусы участков обновляются в реальном времени',
-      filters: {
-        all: 'Все участки',
-        available: 'Свободен',
-        reserved: 'Бронь',
-        sold: 'Продан',
-      },
-      statuses: {
-        available: 'Свободен',
-        reserved: 'Бронь',
-        sold: 'Продан',
-      },
-      features: {
-        nearEntrance: 'Близко к главному КПП',
-        nearPool: 'В 1 минуте от бассейна и бань',
-        nearAlley: 'Прямой выход к парк-аллее 700 м',
-        quietLine: 'Тихая жилая линия',
-        mountainView: 'Открытая перспектива в сторону гор',
-        cornerPlot: 'Приватный угловой участок',
-      },
-      map: {
-        kuldzhinka: 'Кульджинский тракт',
-        office: 'Офис продаж',
-        guard: 'Охрана (КПП)',
-        guestParking: 'Гостевой паркинг',
-        street: 'Центральная улица городка',
-        poolSaunas: 'Бассейн / сауны',
-        sportPlayground: 'Спорт / дет. площадка',
-        parkAlley: 'Прогулочная Парк-Аллея · 700 м',
-        plotShort: 'уч.',
-        scrollHint: 'Листайте план по горизонтали, чтобы увидеть все 39 участков',
-        quickAvailable: 'Свободные коттеджи:',
-      },
-      detail: {
-        lotPrefix: 'Коттедж №',
-        totalArea: 'Площадь дома',
-        livingArea: 'Все дома одинаковые',
-        terrace: 'Крытая терраса',
-        landArea: 'Участок',
-        purpose: 'Назначение',
-        locationFeature: 'Расположение',
-        paymentNote: 'Доступна рассрочка 0% на 12 мес. (от 30% ПВ) и ипотека.',
-        ctaBookLot: 'Записаться на просмотр участка',
-        ctaWhatsAppLot: 'Узнать цену в WhatsApp',
-        soldNote: 'Этот коттедж уже нашёл владельцев. Выберите свободный участок на плане или оставьте заявку на подбор.',
-        reservedNote: 'Участок находится на временной брони — уточните статус или запишитесь в лист ожидания.',
-        selectPrompt: 'Выберите любой участок на схеме',
-      },
     },
     constructive: {
       eyebrow: 'Качество строительства и благоустройство',
@@ -541,8 +438,6 @@ export const translations: Record<Lang, Translations> = {
       },
       formTitle: 'Записаться на просмотр',
       formSubtitle: 'Оставьте контакты — менеджер отдела продаж свяжется с вами и согласует удобное время визита.',
-      selectedLotLabel: 'Выбранный участок',
-      clearLot: 'Убрать',
       nameLabel: 'Ваше имя',
       namePlaceholder: 'Например, Арман',
       phoneLabel: 'Телефон или WhatsApp',
@@ -590,7 +485,6 @@ export const translations: Record<Lang, Translations> = {
     nav: {
       about: 'Қалашық туралы',
       infrastructure: 'Инфрақұрылым',
-      masterplan: 'Бас жоспар',
       constructive: 'Конструктив',
       floorplans: 'Жоспарлау',
       calculator: 'Калькулятор',
@@ -700,61 +594,6 @@ export const translations: Record<Lang, Translations> = {
           detail: 'Заңды тұрғыдан таза: үйді ипотекаға не кепілге рәсімдеуге және оңай қайта сатуға болады.',
         },
       ],
-    },
-    masterplan: {
-      eyebrow: 'Интерактивті бас жоспар · 39 учаске',
-      title: 'Қалашық жоспарынан коттеджіңізді таңдаңыз',
-      subtitle:
-        'Кең орталық аллея бойымен орналасқан екі симметриялы қатар — бассейн мен саябақ аймағына тікелей шығу мүмкіндігімен. Мәлімет көру және бағасын білу үшін учаскені басыңыз.',
-      sourceLocalNote: 'Учаске мәртебесін сату бөлімінен нақтылаңыз',
-      sourceLiveNote: 'Учаске мәртебелері нақты уақытта жаңартылады',
-      filters: {
-        all: 'Барлығы',
-        available: 'Бос',
-        reserved: 'Бронь',
-        sold: 'Сатылды',
-      },
-      statuses: {
-        available: 'Бос',
-        reserved: 'Бронь',
-        sold: 'Сатылды',
-      },
-      features: {
-        nearEntrance: 'Негізгі БӨП-ке жақын',
-        nearPool: 'Бассейн мен моншаға 1 минут',
-        nearAlley: '700 м саябақ-аллеясына тікелей шығу',
-        quietLine: 'Тыныш тұрғын желі',
-        mountainView: 'Тау бағытына ашық көрініс',
-        cornerPlot: 'Жеке бұрыштық учаске',
-      },
-      map: {
-        kuldzhinka: 'Құлжа тас жолы',
-        office: 'Сату кеңсесі',
-        guard: 'Күзет (БӨП)',
-        guestParking: 'Қонақ тұрағы',
-        street: 'Қалашықтың орталық көшесі',
-        poolSaunas: 'Бассейн / монша',
-        sportPlayground: 'Спорт / балалар алаңы',
-        parkAlley: 'Серуендеу саябақ-аллеясы · 700 м',
-        plotShort: 'уч.',
-        scrollHint: 'Барлық 39 учаскені көру үшін жоспарды көлденең жылжытыңыз',
-        quickAvailable: 'Бос коттедждер:',
-      },
-      detail: {
-        lotPrefix: 'Коттедж №',
-        totalArea: 'Үй ауданы',
-        livingArea: 'Барлық үйлер бірдей',
-        terrace: 'Жабық терраса',
-        landArea: 'Учаске',
-        purpose: 'Мақсаты',
-        locationFeature: 'Орналасуы',
-        paymentNote: '12 айға 0% бөліп төлеу (30% бастапқы жарна) және ипотека қолжетімді.',
-        ctaBookLot: 'Осы учаскені көруге жазылу',
-        ctaWhatsAppLot: 'Бағасын WhatsApp-тан білу',
-        soldNote: 'Бұл коттедж сатылып кеткен. Жоспардан бос учаскені таңдаңыз немесе іріктеуге өтінім қалдырыңыз.',
-        reservedNote: 'Учаске уақытша броньда — мәртебесін нақтылаңыз немесе күту тізіміне жазылыңыз.',
-        selectPrompt: 'Схемадан кез келген учаскені таңдаңыз',
-      },
     },
     constructive: {
       eyebrow: 'Құрылыс сапасы және абаттандыру',
@@ -887,8 +726,6 @@ export const translations: Record<Lang, Translations> = {
       },
       formTitle: 'Көруге жазылу',
       formSubtitle: 'Байланыс деректеріңізді қалдырыңыз — сату бөлімінің менеджері хабарласып, ыңғайлы уақытты келіседі.',
-      selectedLotLabel: 'Таңдалған учаске',
-      clearLot: 'Өшіру',
       nameLabel: 'Атыңыз',
       namePlaceholder: 'Мысалы, Арман',
       phoneLabel: 'Телефон немесе WhatsApp',
