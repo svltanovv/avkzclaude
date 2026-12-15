@@ -28,3 +28,9 @@ binding = "ASSETS"
 not_found_handling = "single-page-application"
 html_handling = "none"
 run_worker_first = ["/api/*"]
+
+# Worker logs (Workers & Pages → avkzclaude → Observability → Logs), incl. the dry-run leads.
+# Kept here so that `wrangler deploy` does not switch them off again.
+[observability.logs]
+enabled = true
+invocation_logs = true

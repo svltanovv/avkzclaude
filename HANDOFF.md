@@ -173,7 +173,7 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 - **Переменные сборки** (Settings → Build → Variables): `NODE_VERSION=20`, `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID` (Meta Pixel), `VITE_FLATRIS_CID` (Flatris). Подставляются при сборке: после изменения нужна новая сборка.
 - **Секреты Worker** (Settings → Variables and Secrets или `npx wrangler secret put NAME`): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Без первых двух заявки только пишутся в лог (dry-run).
 - Маршрутизация: `/api/*` сначала идёт в `worker/index.ts` (`run_worker_first`); остальные пути отдаёт `[assets]` из `dist/` с SPA-фолбэком на `index.html` (поэтому работают `/landing` и любые пути). `public/_headers` и `public/_redirects` попадают в `dist/` и применяются.
-- Логи dry-run-заявок: Workers & Pages → avkzclaude → Logs (Real-time / Observability).
+- Логи Worker (в том числе dry-run-заявки с комментарием): Workers & Pages → avkzclaude → Observability → Logs, а также Real-time logs. Включены в `wrangler.toml` (`[observability.logs]`: `enabled = true`, `invocation_logs = true` — пишутся и `console.log`, и каждый запрос к Worker), поэтому `wrangler deploy` их больше не выключает. Логи хранятся у Cloudflare ограниченное время и входят в лимиты тарифа; в них есть имена и телефоны из заявок.
 
 ## 3. GitHub Pages (временное превью)
 
