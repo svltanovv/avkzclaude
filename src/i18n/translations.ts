@@ -209,7 +209,6 @@ export interface Translations {
   }
   /** the short ad page /landing: the form is the only way to get in touch */
   landing: {
-    formTitle: string
     houseAlt: string
     phoneLabel: string
     cta: string
@@ -518,7 +517,6 @@ export const translations: Record<Lang, Translations> = {
       line: `Коттеджи от\u00A0${FROM_PRICE} · рассрочка с первым взносом от\u00A0${FROM_DOWN}`,
     },
     landing: {
-      formTitle: 'Консультация по коттеджам',
       houseAlt: 'Коттедж Apple Village: 3D-модель, вращается',
       phoneLabel: 'Телефон',
       cta: 'Получить консультацию',
@@ -832,7 +830,6 @@ export const translations: Record<Lang, Translations> = {
       line: `Коттедждер ${FROM_PRICE}-ден\u00A0бастап · бөліп төлеу, бастапқы жарна ${FROM_DOWN}-ден\u00A0бастап`,
     },
     landing: {
-      formTitle: 'Коттедждер бойынша кеңес',
       houseAlt: 'Apple Village коттеджі: айналатын 3D-модель',
       phoneLabel: 'Телефон',
       cta: 'Кеңес алу',

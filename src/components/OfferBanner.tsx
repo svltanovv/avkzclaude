@@ -23,7 +23,7 @@ export function OfferBanner({ t, compact, className = '' }: OfferBannerProps) {
         <div className={`font-display font-bold text-[#F2D9A2] leading-tight whitespace-nowrap ${compact ? 'text-[clamp(17px,5.2vw,21px)]' : 'text-xl sm:text-2xl'}`}>
           {t.location.offerTitle}
         </div>
-        <div className={`font-semibold text-[#F6F4EF]/90 leading-snug ${compact ? 'text-xs' : 'text-xs sm:text-sm'}`}>{t.location.offerGift}</div>
+        <div className={`font-semibold text-[#F6F4EF]/90 leading-snug ${compact ? 'text-[clamp(10.5px,3.05vw,12px)]' : 'text-xs sm:text-sm'}`}>{t.location.offerGift}</div>
       </div>
     </div>
   )

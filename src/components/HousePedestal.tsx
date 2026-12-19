@@ -27,7 +27,7 @@ export function HousePedestal({ alt, className = '' }: HousePedestalProps) {
       try {
         const { mountHousePedestal } = await import('../three/housePedestal')
         if (gone || !stage.current) return
-        dispose = mountHousePedestal(stage.current, { fitHeight: 6.1, targetY: -0.5, onReady: () => setLive(true) }).dispose
+        dispose = mountHousePedestal(stage.current, { fitHeight: 6.6, targetY: -0.85, onReady: () => setLive(true) }).dispose
       } catch { /* no WebGL or the chunk did not load: the picture stays */ }
     }
     const later = () => { timer = window.setTimeout(start, 600) }
@@ -43,7 +43,7 @@ export function HousePedestal({ alt, className = '' }: HousePedestalProps) {
   }, [])
 
   return (
-    <div className={`relative aspect-[2.36] ${className}`} role="img" aria-label={alt}>
+    <div className={`relative aspect-[2.16] ${className}`} role="img" aria-label={alt}>
       <img
         src={posterImg}
         alt=""

@@ -182,10 +182,9 @@ export function LandingPage() {
           <h1 className="mt-4 font-display text-[28px] sm:text-4xl font-medium leading-[1.1] tracking-tight">
             {t.hero.title} <span className="text-[#D5B883] italic font-normal">{t.hero.titleAccent}</span>
           </h1>
-          <p className="mt-2 text-[14px] sm:text-base leading-snug text-[#E4DFD5]/85">{t.hero.subtitle}</p>
 
           {/* the house stands on the form card: its lower edge goes a little behind the card */}
-          <HousePedestal alt={L.houseAlt} className="-mx-4 mt-1 -mb-1.5 sm:mx-0" />
+          <HousePedestal alt={L.houseAlt} className="-mx-4 mt-4 -mb-1 sm:mx-0" />
 
           {/* the only form on the page */}
           <div ref={formRef} id="landing-form" className="relative rounded-2xl bg-white text-[#171A18] p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] scroll-mt-4">
@@ -195,15 +194,13 @@ export function LandingPage() {
                 {L.success}
               </div>
             ) : (
-              <form onSubmit={submit} noValidate className="space-y-3">
-                <div>
-                  <div className="font-display text-lg font-semibold leading-tight">{L.formTitle}</div>
-                  <p className="mt-0.5 leading-snug">
-                    <span className="block text-[15px] font-bold text-[#1B332A]"><Words text={t.price.from} /></span>
-                    <span className="sr-only">, </span>
-                    <span className="block text-[13px] text-[#4A4F4B] first-letter:uppercase"><Words text={t.price.installment} /></span>
-                  </p>
-                </div>
+              <form onSubmit={submit} noValidate aria-label={L.cta} className="space-y-3">
+                <OfferBanner t={t} compact />
+                <p className="leading-snug">
+                  <span className="block text-[15px] font-bold text-[#1B332A]"><Words text={t.price.from} /></span>
+                  <span className="sr-only">, </span>
+                  <span className="block text-[13px] text-[#4A4F4B] first-letter:uppercase"><Words text={t.price.installment} /></span>
+                </p>
                 <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none">
                   <label htmlFor="lp-website">Website</label>
                   <input id="lp-website" type="text" tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} />
@@ -249,7 +246,6 @@ export function LandingPage() {
                     </button>
                   </div>
                 )}
-                <OfferBanner t={t} compact />
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
