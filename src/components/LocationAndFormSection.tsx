@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { CheckCircle2, ExternalLink, Gift, MapPin, Send } from 'lucide-react'
+import { CheckCircle2, ExternalLink, MapPin, Send } from 'lucide-react'
 import type { Translations } from '../i18n/translations'
 import { PriceLine } from './PriceLine'
+import { OfferBanner } from './OfferBanner'
 import { trackEvent } from '../utils/tracking'
 import { sendLead } from '../utils/lead'
 import { isValidNational } from '../utils/phone'
@@ -158,15 +159,7 @@ export function LocationAndFormSection({
             className="lg:col-span-6 rounded-3xl bg-white border border-[#171A18]/10 p-6 sm:p-8 lg:p-10 shadow-sm"
           >
             {/* the gift: 10 mln ₸ off as pre-finish */}
-            <div className="relative overflow-hidden rounded-2xl bg-[#1B332A] text-[#F6F4EF] px-4 py-3.5 sm:px-5 sm:py-4 mb-6 flex items-center gap-3.5">
-              <span className="grid place-items-center shrink-0 w-11 h-11 rounded-full bg-[#C9A96E] text-[#141816] shadow-[0_0_18px_rgba(201,169,110,0.6)]">
-                <Gift className="w-5 h-5" />
-              </span>
-              <div className="min-w-0">
-                <div className="font-display text-xl sm:text-2xl font-bold text-[#F2D9A2] leading-tight">{t.location.offerTitle}</div>
-                <div className="text-xs sm:text-sm font-semibold text-[#F6F4EF]/90 leading-snug">{t.location.offerGift}</div>
-              </div>
-            </div>
+            <OfferBanner t={t} className="mb-6" />
 
             <div className="space-y-2 mb-6">
               <h3 className="font-display text-2xl sm:text-3xl text-[#171A18]">

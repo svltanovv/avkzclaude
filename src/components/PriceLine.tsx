@@ -21,7 +21,7 @@ interface PriceLineProps {
   A line may break only at an ordinary space: each word is kept whole (so "₸-ден" does not break at the hyphen),
   and no-break spaces in the texts glue "от 36 млн ₸" / "36 млн ₸-ден бастап" into one piece.
 */
-function Words({ text }: { text: string }) {
+export function Words({ text }: { text: string }) {
   const words = text.split(' ')
   return (
     <>

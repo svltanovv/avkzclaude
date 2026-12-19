@@ -15,7 +15,9 @@ import alleyImg from '../assets/photos/park-alley.webp'
 import playgroundImg from '../assets/photos/playground.webp'
 import terraceImg from '../assets/photos/terrace-view.webp'
 import facadeImg from '../assets/photos/cottage-facade.webp'
-import { PriceLine } from './PriceLine'
+import { Words } from './PriceLine'
+import { OfferBanner } from './OfferBanner'
+import { HousePedestal } from './HousePedestal'
 
 /*
   Short ad page at /landing (mobile first).
@@ -53,6 +55,8 @@ export function LandingPage() {
   const [consentBad, setConsentBad] = useState(false)
   const [website, setWebsite] = useState('') // honeypot
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  // the fixed bottom button only leads to the form: while the form is on the screen it would cover the fields
+  const [formOnScreen, setFormOnScreen] = useState(true)
   const sending = useRef(false)
   const leadSent = useRef(false)
   const formRef = useRef<HTMLDivElement>(null)
@@ -78,6 +82,14 @@ export function LandingPage() {
       trackPixel('ViewContent', { content_name: 'landing_form' })
       if (oncePerVisit('avLandingFormInView')) trackEvent('form_in_view', { form: 'landing' })
     }, { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const el = formRef.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setFormOnScreen(e.intersectionRatio >= 0.3), { threshold: [0, 0.3] })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -140,7 +152,7 @@ export function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F6F4EF] text-[#171A18] pb-24">
-      {/* first screen: photo, title, the form */}
+      {/* first screen: photo, title, the 3D house, the form */}
       <section className="relative bg-[#141816] text-[#F6F4EF] overflow-hidden">
         <div className="absolute inset-0">
           <img src={heroImg} alt="" fetchPriority="high" className="w-full h-full object-cover opacity-45" />
@@ -172,8 +184,11 @@ export function LandingPage() {
           </h1>
           <p className="mt-2 text-[14px] sm:text-base leading-snug text-[#E4DFD5]/85">{t.hero.subtitle}</p>
 
+          {/* the house stands on the form card: its lower edge goes a little behind the card */}
+          <HousePedestal alt={L.houseAlt} className="-mx-4 mt-1 -mb-1.5 sm:mx-0" />
+
           {/* the only form on the page */}
-          <div ref={formRef} id="landing-form" className="mt-4 rounded-2xl bg-white text-[#171A18] p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] scroll-mt-4">
+          <div ref={formRef} id="landing-form" className="relative rounded-2xl bg-white text-[#171A18] p-4 sm:p-5 shadow-[0_20px_50px_-20px_rgba(0,0,0,0.6)] scroll-mt-4">
             {status === 'success' ? (
               <div role="status" className="flex items-center gap-2.5 py-6 justify-center text-center font-semibold text-[#1B332A] text-lg">
                 <CheckCircle2 className="w-6 h-6 shrink-0" />
@@ -183,7 +198,11 @@ export function LandingPage() {
               <form onSubmit={submit} noValidate className="space-y-3">
                 <div>
                   <div className="font-display text-lg font-semibold leading-tight">{L.formTitle}</div>
-                  <p className="text-[13px] text-[#4A4F4B] leading-snug mt-0.5">{L.formSubtitle}</p>
+                  <p className="mt-0.5 leading-snug">
+                    <span className="block text-[15px] font-bold text-[#1B332A]"><Words text={t.price.from} /></span>
+                    <span className="sr-only">, </span>
+                    <span className="block text-[13px] text-[#4A4F4B] first-letter:uppercase"><Words text={t.price.installment} /></span>
+                  </p>
                 </div>
                 <div aria-hidden="true" className="absolute -left-[9999px] w-px h-px overflow-hidden opacity-0 pointer-events-none">
                   <label htmlFor="lp-website">Website</label>
@@ -230,7 +249,7 @@ export function LandingPage() {
                     </button>
                   </div>
                 )}
-                <PriceLine t={t} />
+                <OfferBanner t={t} compact />
                 <button
                   type="submit"
                   disabled={status === 'submitting'}
@@ -302,7 +321,10 @@ export function LandingPage() {
 
       {/* the one fixed button: back to the form, not a way to contact */}
       {status !== 'success' && (
-        <div className="fixed inset-x-0 bottom-0 z-50 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#F6F4EF] via-[#F6F4EF]/90 to-transparent">
+        <div
+          inert={formOnScreen}
+          className={`fixed inset-x-0 bottom-0 z-50 p-3 transition-[opacity,translate] duration-300 ${formOnScreen ? 'opacity-0 translate-y-full pointer-events-none' : ''} pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#F6F4EF] via-[#F6F4EF]/90 to-transparent`}
+        >
           <button
             type="button"
             onClick={scrollToForm}
