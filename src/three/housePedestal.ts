@@ -385,7 +385,7 @@ export function mountHousePedestal(el: HTMLElement, opts: HousePedestalOptions =
   const cam = new THREE.PerspectiveCamera(26, 1, 1, 200), target = new THREE.Vector3(0, o.targetY, 0)
   const ctl = new OrbitControls(cam, renderer.domElement)
   ctl.target.copy(target); ctl.enablePan = false; ctl.enableZoom = false; ctl.enableDamping = true; ctl.dampingFactor = 0.07
-  ctl.minPolarAngle = 1.0; ctl.maxPolarAngle = 1.5
+  ctl.minPolarAngle = 1.3; ctl.maxPolarAngle = 1.46             // сильнее наклонять нельзя: дом и пьедестал не помещаются в кадр
   renderer.domElement.style.touchAction = 'pan-y'             // вертикальный свайп листает страницу
   const pol0 = () => (cam.aspect < 1 ? 1.3 : 1.39)             // на телефоне смотрим чуть сверху
   const setAngle = (az: number, pol = pol0()) => { const d = cam.userData.d || 48; cam.position.set(Math.sin(az) * Math.sin(pol) * d, Math.cos(pol) * d, Math.cos(az) * Math.sin(pol) * d).add(target); cam.lookAt(target); dirty = true; }
