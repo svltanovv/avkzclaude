@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Lang } from './site'
 
 /*
-  One RU/KZ choice for the whole site: the main page, /landing and /privacy.
+  One RU/KZ choice for the whole site: the main page and /privacy.
   It is kept in localStorage, so the policy opened in a new tab from a form shows the same language.
   ?lang=ru or ?lang=kz in the address wins (handy for ad links).
 */

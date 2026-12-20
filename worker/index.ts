@@ -124,7 +124,7 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
     : `Apple Village — Заявка с сайта — ${name}`
 
   const noteLines = [
-    `Заявка с сайта applevillage.kz`,
+    `Заявка с сайта home.applevillage.kz`,
     `Имя: ${name}`,
     `Телефон: ${phone}`,
     payload.lotId ? `Выбранный лот: ${payload.lotId}` : null,
@@ -171,7 +171,7 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
       ...(statusIdRaw && /^\d+$/.test(statusIdRaw) ? { status_id: Number(statusIdRaw) } : {}),
       ...(customFields.length > 0 ? { custom_fields_values: customFields } : {}),
       _embedded: {
-        tags: [{ name: 'Apple Village' }, { name: 'applevillage.kz' }],
+        tags: [{ name: 'Apple Village' }, { name: 'home.applevillage.kz' }],
         contacts: [
           {
             name,

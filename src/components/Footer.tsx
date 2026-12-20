@@ -60,7 +60,7 @@ export function Footer({ t }: FooterProps) {
 
         <div className="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[11px] text-[#7D7C76]">
           <div>
-            © {new Date().getFullYear()} {t.footer.rights} · applevillage.kz
+            © {new Date().getFullYear()} {t.footer.rights} · home.applevillage.kz
           </div>
           <div className="space-y-1.5 sm:text-right">
             <div>{t.footer.disclaimer}</div>

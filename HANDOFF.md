@@ -151,6 +151,18 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 - `/landing`: дом стоит на карточке формы; плашка акции — первая строка карточки, под ней цена и первый взнос (вместо красной строки у кнопки). Подзаголовок героя и заголовок формы на `/landing` убраны по просьбе заказчика (ключи `landing.formTitle` и `landing.formSubtitle` удалены; добавлен `landing.houseAlt`); на основном сайте подзаголовок остался. Нижняя кнопка «Оставить заявку» прячется, пока форма видна на 30% и больше: иначе на маленьких экранах она закрывала поле телефона. Поэтому событий `landing_sticky_to_form` станет меньше.
 - События, отправка формы и пиксель не менялись. Карточка формы стоит ниже прежнего примерно на 95 px.
 
+### Переезд на home.applevillage.kz, страница /landing удалена (ветка `domain-home`)
+- **Домен.** `applevillage.kz` заменён на `home.applevillage.kz`: `og:url` в `index.html`, подпись в подвале, текст политики `src/data/privacyPolicy.ts` (RU и KZ, изменён только адрес сайта; текст утверждал юрист), примечание и тег сделки amoCRM в `worker/index.ts`, `README.md`.
+- **Чего в проекте нет:** canonical, `sitemap.xml`, `robots.txt`, JSON-LD — менять было нечего, новые не создавались. Ссылки на `/privacy` относительные, от домена не зависят.
+- **amoCRM:** новые сделки получают тег `home.applevillage.kz` вместо `applevillage.kz`. Если в amoCRM есть фильтры или автоматизация по старому тегу, их нужно поправить. Тег `Apple Village` прежний.
+- **PDF-буклет** `public/Apple-Village-Presentation.pdf` не менялся: на странице контактов напечатан и ведёт ссылкой старый адрес `https://applevillage.kz`, там же телефон и WhatsApp. Нужен новый экспорт из исходника.
+- **Worker:** `/api/submit-lead` не проверяет Origin и Referer и не отдаёт заголовков CORS, к домену не привязан — код не менялся. Форма обращается к `/api/submit-lead` относительным адресом, то есть к тому же домену.
+- **Домен в Cloudflare** из `wrangler.toml` не настраивается (`routes` нет): `home.applevillage.kz` нужно добавить в Workers & Pages → avkzclaude → Settings → Domains & Routes, если это ещё не сделано.
+- **/landing удалена:** `LandingPage.tsx`, маршрут в `App.tsx`, правила в `_redirects`, блок `landing` в `translations.ts`, компактный вариант `OfferBanner`, `trackPixel()`. Адрес `/landing` теперь открывает основной сайт (SPA-фолбэк, код 200). Вместе со страницей исчезли события `landing_*`, `form_in_view`, `scroll_25/50/75/100` и событие пикселя `ViewContent`.
+- **3D-дом** (`HousePedestal.tsx`, `src/three/housePedestal.ts`, `house-pedestal.webp`) использовался только на `/landing`. Файлы оставлены, но нигде не подключены и в сборку не попадают.
+- Описания `/landing` в разделах выше — история.
+- Проверено 20.12.2026: `npm run build` и `npx wrangler deploy --dry-run` без ошибок. В `npx wrangler dev`: `/`, `/privacy`, `/privacy/`, `/landing`, `/landing/` — 200 без редиректов; тестовая заявка (dry-run) принята с Origin нового и старого домена.
+
 ### Коммит `755ebd0` (первая версия этого файла)
 - `HANDOFF.md` — этот отчёт.
 - `.claude/launch.json` — конфигурация dev-сервера для Claude Code (`npm run dev`, порт 5173).
@@ -179,7 +191,7 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 - Настройки сборки (Workers & Pages → avkzclaude → Settings → Build): build command `npm run build`, deploy command `npx wrangler deploy`. Всё остальное берётся из `wrangler.toml`.
 - **Переменные сборки** (Settings → Build → Variables): `NODE_VERSION=20`, `VITE_YM_ID`, `VITE_GA_ID`, `VITE_FB_PIXEL_ID` (Meta Pixel), `VITE_FLATRIS_CID` (Flatris). Подставляются при сборке: после изменения нужна новая сборка.
 - **Секреты Worker** (Settings → Variables and Secrets или `npx wrangler secret put NAME`): `AMOCRM_SUBDOMAIN`, `AMOCRM_ACCESS_TOKEN`, при желании `AMOCRM_PIPELINE_ID`, `AMOCRM_STATUS_ID`, `AMOCRM_CF_*`. Без первых двух заявки только пишутся в лог (dry-run).
-- Маршрутизация: `/api/*` сначала идёт в `worker/index.ts` (`run_worker_first`); остальные пути отдаёт `[assets]` из `dist/` с SPA-фолбэком на `index.html` (поэтому работают `/landing` и любые пути). `public/_headers` и `public/_redirects` попадают в `dist/` и применяются.
+- Маршрутизация: `/api/*` сначала идёт в `worker/index.ts` (`run_worker_first`); остальные пути отдаёт `[assets]` из `dist/` с SPA-фолбэком на `index.html` (поэтому работают `/privacy` и любые пути). `public/_headers` и `public/_redirects` попадают в `dist/` и применяются.
 - Логи Worker (в том числе dry-run-заявки с комментарием): Workers & Pages → avkzclaude → Observability → Logs, а также Real-time logs. Включены в `wrangler.toml` (`[observability.logs]`: `enabled = true`, `invocation_logs = true` — пишутся и `console.log`, и каждый запрос к Worker), поэтому `wrangler deploy` их больше не выключает. Логи хранятся у Cloudflare ограниченное время и входят в лимиты тарифа; в них есть имена и телефоны из заявок.
 
 ## 3. GitHub Pages (временное превью)
@@ -204,7 +216,7 @@ Cloudflare создал проект `avkzclaude` как Worker, а `wrangler.to
 12. В `main` функции Netlify больше нет: если Netlify соберёт `main` (автосборка включена, но сейчас блокируется кредитами), форма заявок там работать не будет. Рабочий хостинг — Cloudflare Workers (раздел 2а); Netlify-сайт стоит отключить от репозитория или удалить, когда Cloudflare заработает. `netlify.toml` и пакет `@netlify/functions` тогда тоже удалить.
 13. ~~Текст «Нажимая кнопку, вы соглашаетесь…» под кнопками~~ — убран, согласие даёт галочка со ссылкой на /privacy.
 
-14. `/landing` скачивает и код основного сайта (`index-*.js`, ~136 КБ gzip), потому что переключение сделано в `App.tsx`, как просили. Для скорости рекламной страницы основной сайт можно тоже вынести в отдельный чанк (тогда на `/` добавится один короткий запрос).
+14. ~~`/landing` скачивает и код основного сайта~~ — страница удалена.
 15. ~~«169 м²» в `index.html`~~ — исправлено (`db7488c`): meta description и og:description теперь «157 м² + терраса 32 м²».
 
 ## 5. Решения: что просил заказчик и что решено самостоятельно
@@ -281,20 +293,12 @@ netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --mess
 Все события идут через `trackEvent` в `window.dataLayer`, в Метрику (`reachGoal`, если задан `VITE_YM_ID`) и в GA4 (`gtag('event')`, если задан `VITE_GA_ID`). Цели в Метрике заводить типа «JavaScript-событие» с этими идентификаторами.
 
 **Заявки (главные цели)**
-- `form_submit_success` — заявка принята сервером; параметр `form`: `viewing_request` (основная форма), `offer_popup` (попап с подарком), `landing` (/landing). Вместе с ним уходит `fbq('track','Lead')`.
+- `form_submit_success` — заявка принята сервером; параметр `form`: `viewing_request` (основная форма), `offer_popup` (попап с подарком). Вместе с ним уходит `fbq('track','Lead')`.
 - `form_submit_error` — сервер не принял заявку.
 - `form_validation_error` — нажали «Отправить», но не заполнено имя / телефон / нет галочки.
 
-**Только /landing**
-- `form_in_view` — форма впервые видна (раз за визит); вместе с ним `fbq('track','ViewContent')`.
-- `scroll_25`, `scroll_50`, `scroll_75`, `scroll_100` — глубина прокрутки, каждое раз за визит.
-- `landing_form_submit` — нажатие кнопки «Получить консультацию».
-- `landing_sticky_to_form` — нажатие нижней кнопки «Оставить заявку».
-- `landing_lang_ru`, `landing_lang_kz` — переключение языка.
-- `landing_privacy_link` — ссылка на политику внизу страницы.
-
 **Политика /privacy и ссылки на неё**
-- `privacy_link_av-consent`, `privacy_link_offer-consent`, `privacy_link_lp-consent` — ссылка «(политика)» в согласии основной формы, попапа и /landing.
+- `privacy_link_av-consent`, `privacy_link_offer-consent` — ссылка «(политика)» в согласии основной формы и попапа.
 - `footer_privacy_link` — ссылка в подвале основного сайта.
 - `privacy_lang_ru`, `privacy_lang_kz`, `privacy_back_home`, `privacy_logo_home` — действия на странице /privacy.
 
@@ -312,4 +316,4 @@ netlify deploy --prod --no-build --dir=dist --functions=netlify/functions --mess
 - PDF: `pdf_download_hero`, `pdf_download_footer`.
 - Прочее: `hero_choose_plan`, `header_logo_click`, `nav_*`, `mobile_nav_*`, `lang_switch_ru`, `lang_switch_kz`, `location_open_yandex_maps`, `video_tour_scroll_to_video`, `floorplan_tab_*`, `floorplan_toggle_pins`, `house3d_level_*`, `house3d_walls_*`, `constructive_tab_*`, `constructive_orbit_*`, `calc_mode_installment`, `calc_mode_mortgage`, `calc_dp_*`, `calc_freq_*`, `calc_rate_change`, `calc_term_mortgage_change`.
 
-**Meta Pixel** (если задан `VITE_FB_PIXEL_ID`): `PageView` на каждой странице, `ViewContent` на /landing, `Lead` после любой успешной заявки.
+**Meta Pixel** (если задан `VITE_FB_PIXEL_ID`): `PageView` на каждой странице, `Lead` после любой успешной заявки.

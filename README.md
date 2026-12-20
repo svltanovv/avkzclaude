@@ -1,11 +1,11 @@
-# КГ Apple Village (`applevillage.kz`) — MVP
+# КГ Apple Village (`home.applevillage.kz`) — MVP
 
 Сайт-лендинг клубного коттеджного городка **Apple Village** от застройщика **QZNA Development** (с. Туздыбастау, въезд с Кульджинского тракта).
 
 ## Стек
 - **Frontend:** React 19 + TypeScript + Vite + Tailwind CSS v4 (mobile-first, RU / KZ)
 - **Хостинг и serverless:** Cloudflare Workers со статическими ассетами (`wrangler.toml`): сайт из `dist/`, обработчик заявок `worker/index.ts` → `POST /api/submit-lead` → amoCRM
-- **Страницы:** основной сайт `/` и рекламная страница `/landing` (одна форма, `noindex`)
+- **Страницы:** основной сайт `/` и политика обработки ПД `/privacy`
 - **Аналитика и CRM:** Яндекс.Метрика (Вебвизор + Карта кликов), GA4, делегированный трекинг `[data-track]` и `[data-lot-id]`, honeypot-защита форм и отправка заявок в amoCRM REST API v4.
 
 ## Локальный запуск

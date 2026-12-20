@@ -1,6 +1,6 @@
 # Cloudflare Worker with static assets: the built site from dist/ + the lead handler in worker/index.ts
 # (POST /api/submit-lead → amoCRM). Only /api/* runs the Worker first; every other path is served
-# from dist/ directly, unknown paths fall back to index.html (SPA), so /landing works too.
+# from dist/ directly, unknown paths fall back to index.html (SPA), so /privacy works too.
 # public/_headers and public/_redirects are copied into dist/ and applied by the assets.
 #
 # Build settings in the Cloudflare dashboard (Workers & Pages → avkzclaude → Settings → Build):

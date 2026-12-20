@@ -13,23 +13,12 @@ import { StickyActionBar } from './components/StickyActionBar'
 import { LeadPopup } from './components/LeadPopup'
 import { useScrollReveal } from './hooks/useScrollReveal'
 
-// the short ad page /landing is its own chunk, so the main site does not load it
-const LandingPage = lazy(() => import('./components/LandingPage').then((m) => ({ default: m.LandingPage })))
-
-// the personal data policy /privacy, also its own chunk
+// the personal data policy /privacy is its own chunk, so the main site does not load it
 const PrivacyPage = lazy(() => import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage })))
 
-const isLandingPath = () => /^\/landing\/?$/.test(window.location.pathname)
 const isPrivacyPath = () => /^\/privacy\/?$/.test(window.location.pathname)
 
 export default function App() {
-  if (isLandingPath()) {
-    return (
-      <Suspense fallback={<div className="min-h-screen bg-[#141816]" />}>
-        <LandingPage />
-      </Suspense>
-    )
-  }
   if (isPrivacyPath()) {
     return (
       <Suspense fallback={<div className="min-h-screen bg-[#F6F4EF]" />}>
