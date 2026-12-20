@@ -16,11 +16,6 @@ interface Env {
   AMOCRM_PIPELINE_ID?: string
   AMOCRM_STATUS_ID?: string
   // optional amoCRM custom field IDs
-  AMOCRM_CF_UTM_SOURCE?: string
-  AMOCRM_CF_UTM_MEDIUM?: string
-  AMOCRM_CF_UTM_CAMPAIGN?: string
-  AMOCRM_CF_UTM_CONTENT?: string
-  AMOCRM_CF_UTM_TERM?: string
   AMOCRM_CF_YM_CLIENT_ID?: string
   AMOCRM_CF_GA_CLIENT_ID?: string
   AMOCRM_CF_LOT_ID?: string
@@ -43,6 +38,7 @@ interface LeadRequestPayload {
     utm_campaign?: string
     utm_content?: string
     utm_term?: string
+    fbclid?: string
   }
   clientIds?: {
     ymClientId?: string
@@ -57,20 +53,36 @@ function jsonResponse(body: Record<string, unknown>, status = 200): Response {
   })
 }
 
-function buildCustomFields(payload: LeadRequestPayload, env: Env) {
+interface CustomField {
+  field_id?: number
+  field_code?: string
+  values: Array<{ value: string }>
+}
+
+/** built-in amoCRM tracking fields of a lead; the codes need no setup (IDs in our account are in the comments) */
+const TRACKING_FIELDS: Array<[string, keyof NonNullable<LeadRequestPayload['utm']>]> = [
+  ['UTM_SOURCE', 'utm_source'], // 2065
+  ['UTM_MEDIUM', 'utm_medium'], // 2061
+  ['UTM_CAMPAIGN', 'utm_campaign'], // 2063
+  ['UTM_CONTENT', 'utm_content'], // 2059
+  ['UTM_TERM', 'utm_term'], // 2067
+  ['FBCLID', 'fbclid'], // 2095
+]
+
+function buildCustomFields(payload: LeadRequestPayload, env: Env): CustomField[] {
   const mapping: Array<[Exclude<keyof Env, 'ASSETS'>, string | undefined]> = [
-    ['AMOCRM_CF_UTM_SOURCE', payload.utm?.utm_source],
-    ['AMOCRM_CF_UTM_MEDIUM', payload.utm?.utm_medium],
-    ['AMOCRM_CF_UTM_CAMPAIGN', payload.utm?.utm_campaign],
-    ['AMOCRM_CF_UTM_CONTENT', payload.utm?.utm_content],
-    ['AMOCRM_CF_UTM_TERM', payload.utm?.utm_term],
     ['AMOCRM_CF_YM_CLIENT_ID', payload.clientIds?.ymClientId],
     ['AMOCRM_CF_GA_CLIENT_ID', payload.clientIds?.gaClientId],
     ['AMOCRM_CF_LOT_ID', payload.lotId],
     ['AMOCRM_CF_BUTTON_CONTEXT', payload.buttonContext],
   ]
 
-  const fields: Array<{ field_id: number; values: Array<{ value: string }> }> = []
+  const fields: CustomField[] = []
+
+  for (const [code, key] of TRACKING_FIELDS) {
+    const value = payload.utm?.[key]?.trim()
+    if (value) fields.push({ field_code: code, values: [{ value: value.slice(0, 250) }] })
+  }
 
   for (const [envKey, value] of mapping) {
     const fieldIdRaw = env[envKey]
@@ -136,6 +148,7 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
     payload.utm?.utm_campaign ? `utm_campaign: ${payload.utm.utm_campaign}` : null,
     payload.utm?.utm_content ? `utm_content: ${payload.utm.utm_content}` : null,
     payload.utm?.utm_term ? `utm_term: ${payload.utm.utm_term}` : null,
+    payload.utm?.fbclid ? `fbclid: ${payload.utm.fbclid}` : null,
     payload.clientIds?.ymClientId ? `Yandex Metrika ClientID: ${payload.clientIds.ymClientId}` : null,
     payload.clientIds?.gaClientId ? `GA4 ClientID: ${payload.clientIds.gaClientId}` : null,
     payload.pageUrl ? `Страница: ${payload.pageUrl}` : null,
@@ -164,12 +177,12 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
   const baseUrl = `https://${subdomain.replace(/^https?:\/\//, '').replace(/\.amocrm\..*$/, '')}.amocrm.ru`
   const customFields = buildCustomFields(payload, env)
 
-  const complexLeadBody: Array<Record<string, unknown>> = [
+  const complexLeadBody = (fields: CustomField[]): Array<Record<string, unknown>> => [
     {
       name: leadName,
       ...(pipelineIdRaw && /^\d+$/.test(pipelineIdRaw) ? { pipeline_id: Number(pipelineIdRaw) } : {}),
       ...(statusIdRaw && /^\d+$/.test(statusIdRaw) ? { status_id: Number(statusIdRaw) } : {}),
-      ...(customFields.length > 0 ? { custom_fields_values: customFields } : {}),
+      ...(fields.length > 0 ? { custom_fields_values: fields } : {}),
       _embedded: {
         tags: [{ name: 'Apple Village' }, { name: 'home.applevillage.kz' }],
         contacts: [
@@ -188,14 +201,29 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
   ]
 
   try {
-    const createRes = await fetch(`${baseUrl}/api/v4/leads/complex`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(complexLeadBody),
-    })
+    const createLead = (fields: CustomField[]) =>
+      fetch(`${baseUrl}/api/v4/leads/complex`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(complexLeadBody(fields)),
+      })
+
+    let createRes = await createLead(customFields)
+
+    // 400 = amoCRM did not accept the data and created nothing. One bad field must not cost the whole lead:
+    // write the reason to the log and send it again without the fields (the UTM tags are still in the note).
+    if (createRes.status === 400 && customFields.length > 0) {
+      console.error(
+        '[submit-lead] amoCRM rejected the lead fields, retrying without them:',
+        await createRes.text(),
+        'sent fields:',
+        JSON.stringify(customFields),
+      )
+      createRes = await createLead([])
+    }
 
     if (!createRes.ok) {
       const errorText = await createRes.text()
@@ -207,7 +235,7 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
     const leadId = created?.[0]?.id
 
     if (leadId) {
-      await fetch(`${baseUrl}/api/v4/leads/${leadId}/notes`, {
+      const noteRes = await fetch(`${baseUrl}/api/v4/leads/${leadId}/notes`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${accessToken}`,
@@ -222,6 +250,9 @@ async function handleSubmitLead(request: Request, env: Env): Promise<Response> {
           },
         ]),
       })
+      if (!noteRes.ok) {
+        console.error('[submit-lead] amoCRM note failed:', leadId, noteRes.status, await noteRes.text())
+      }
     }
 
     return jsonResponse({ ok: true, mode: 'amocrm', leadId: leadId ?? null }, 200)

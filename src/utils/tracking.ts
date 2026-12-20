@@ -24,6 +24,8 @@ export interface UtmPayload {
   utm_campaign: string
   utm_content: string
   utm_term: string
+  /** Meta ad click id, kept and sent together with the UTM tags */
+  fbclid: string
 }
 
 export interface ClientIds {
@@ -38,6 +40,7 @@ const UTM_KEYS: Array<keyof UtmPayload> = [
   'utm_campaign',
   'utm_content',
   'utm_term',
+  'fbclid',
 ]
 
 export function captureUtmParams(): UtmPayload {
@@ -49,7 +52,7 @@ export function captureUtmParams(): UtmPayload {
   for (const key of UTM_KEYS) {
     const val = params.get(key)
     if (val) {
-      updated[key] = val.slice(0, 200)
+      updated[key] = val.slice(0, 250)
       changed = true
     }
   }
@@ -71,6 +74,7 @@ export function getStoredUtmParams(): UtmPayload {
     utm_campaign: '',
     utm_content: '',
     utm_term: '',
+    fbclid: '',
   }
   try {
     const raw = sessionStorage.getItem(UTM_STORAGE_KEY)
